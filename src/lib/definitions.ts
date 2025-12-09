@@ -1,6 +1,7 @@
 
 import { z } from 'zod';
 import type { GenerateAICaptionsAndHashtagsOutput } from '@/ai/flows/generate-ai-captions-hashtags';
+import { GenerateAiPosterPromptsOutput } from '@/ai/flows/generate-ai-poster-prompts';
 
 export const packageDetailsSchema = z.object({
     country: z.string().min(1, 'Country is required.'),
@@ -21,6 +22,7 @@ export const packageDetailsSchema = z.object({
       if (data.useAdvancedProvider) {
         return !!data.googleCloudAccessToken && !!data.googleCloudProjectId;
       }
+      // If not using advanced provider, Gemini API key is optional if it's in .env
       return true;
     },
     {
@@ -35,6 +37,8 @@ export const packageDetailsSchema = z.object({
 
 
 export type PackageDetails = z.infer<typeof packageDetailsSchema>;
+
+export type GeneratedPrompts = GenerateAiPosterPromptsOutput;
 
 export type GeneratedContent = GenerateAICaptionsAndHashtagsOutput & {
   posterUrls: string[];
@@ -51,7 +55,7 @@ export type CombinedResult = {
 };
 
 export type GenerationState = {
-  status: 'idle' | 'loading' | 'success' | 'error';
+  status: 'idle' | 'prompts-loading' | 'prompts-success' | 'images-loading' | 'images-success' | 'error';
   data: GeneratedContent[] | null;
   error: string | null;
 };

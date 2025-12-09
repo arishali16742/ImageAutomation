@@ -209,7 +209,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                             <div className="space-y-0.5">
                                 <FormLabel className="text-base">Use Advanced Provider</FormLabel>
                                 <FormDescription>
-                                Use Google Cloud Project ID and Access Token instead of a Gemini API Key.
+                                Use a Google Cloud Project ID and Access Token instead of a Gemini API Key.
                                 </FormDescription>
                             </div>
                             <FormControl>
@@ -258,10 +258,11 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                     name="geminiApiKey"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Gemini API Key</FormLabel>
+                        <FormLabel>Gemini API Key (Optional)</FormLabel>
                         <FormControl>
                             <Input type="password" placeholder="your-gemini-api-key" {...field} />
                         </FormControl>
+                        <FormDescription>Leave blank to use the key from your .env file.</FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -280,7 +281,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
               ) : (
                 <>
                   <Wand2 />
-                  Generate Content
+                  Generate Prompts
                 </>
               )}
             </Button>

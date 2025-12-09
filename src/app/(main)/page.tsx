@@ -4,13 +4,14 @@
 import { useState } from 'react';
 import { PackageForm } from '@/components/package-form';
 import { ResultsDisplay } from '@/components/results-display';
-import { generateContentAction } from '@/app/actions';
+import { generatePromptsAction, generateImagesAndCaptionsAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import type { GenerationState, PackageDetails } from '@/lib/definitions';
+import type { GenerationState, PackageDetails, GeneratedPrompts } from '@/lib/definitions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Bot, ServerCrash, Wand2, LoaderCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { PromptsDisplay } from '@/components/prompts-display';
 
 function LoadingState() {
   return (
@@ -45,19 +46,38 @@ export default function GeneratorPage() {
     data: null,
     error: null,
   });
+  const [prompts, setPrompts] = useState<GeneratedPrompts | null>(null);
+  const [packageDetails, setPackageDetails] = useState<PackageDetails | null>(null);
   const { toast } = useToast();
 
   const handleFormSubmit = async (data: PackageDetails) => {
-    setState({ status: 'loading', data: null, error: null });
-    // Wrap single package in an array for the action
-    const result = await generateContentAction([data]);
+    setState({ status: 'prompts-loading', data: null, error: null });
+    setPackageDetails(data);
+    const result = await generatePromptsAction(data);
     if (result.success && result.data) {
-      setState({ status: 'success', data: result.data, error: null });
+      setPrompts(result.data);
+      setState({ status: 'prompts-success', data: null, error: null });
     } else {
       setState({ status: 'error', data: null, error: result.error || 'An unexpected error occurred.' });
       toast({
         variant: 'destructive',
-        title: 'Generation Failed',
+        title: 'Prompt Generation Failed',
+        description: result.error || 'An unknown error occurred. Please try again.',
+      });
+    }
+  };
+
+  const handleGenerateContent = async () => {
+    if (!prompts || !packageDetails) return;
+    setState({ status: 'images-loading', data: null, error: null });
+    const result = await generateImagesAndCaptionsAction(packageDetails, prompts);
+    if (result.success && result.data) {
+      setState({ status: 'images-success', data: result.data, error: null });
+    } else {
+      setState({ status: 'error', data: null, error: result.error || 'An unexpected error occurred.' });
+      toast({
+        variant: 'destructive',
+        title: 'Content Generation Failed',
         description: result.error || 'An unknown error occurred. Please try again.',
       });
     }
@@ -65,24 +85,43 @@ export default function GeneratorPage() {
   
   const handleReset = () => {
     setState({ status: 'idle', data: null, error: null });
+    setPrompts(null);
+    setPackageDetails(null);
   };
+  
+  const handleBackToPrompts = () => {
+    setState({ status: 'prompts-success', data: null, error: null });
+  }
 
   const renderContent = () => {
     switch (state.status) {
       case 'idle':
         return <PackageForm onFormSubmit={handleFormSubmit} isSubmitting={false} />;
-      case 'loading':
+      case 'prompts-loading':
+        return (
+            <div className='flex flex-col items-center justify-center min-h-[60vh] text-center'>
+                <LoaderCircle className="h-12 w-12 animate-spin text-primary mb-4" />
+                <h2 className="text-2xl font-headline font-bold mb-2">Generating AI Prompts...</h2>
+                <p className="text-muted-foreground max-w-md">Our AI is thinking up creative ideas for your posters and images. This may take a moment.</p>
+            </div>
+        );
+      case 'prompts-success':
+        if (prompts) {
+          return <PromptsDisplay prompts={prompts} onGenerateContent={handleGenerateContent} onBack={handleReset} isGenerating={state.status === 'images-loading'} />;
+        }
+        return null;
+      case 'images-loading':
          return (
             <div className='flex flex-col items-center justify-center min-h-[60vh] text-center'>
                 <LoaderCircle className="h-12 w-12 animate-spin text-primary mb-4" />
                 <h2 className="text-2xl font-headline font-bold mb-2">Generating Your Content...</h2>
-                <p className="text-muted-foreground max-w-md">Our AI is crafting your posters, captions, and hashtags. This might take a moment.</p>
+                <p className="text-muted-foreground max-w-md">Our AI is crafting your posters, captions, and hashtags. This might take a few minutes.</p>
                 <div className='w-full max-w-3xl mt-8'>
                     <LoadingState />
                 </div>
             </div>
-        )
-      case 'success':
+        );
+      case 'images-success':
         if (state.data) {
           return <ResultsDisplay results={state.data} onBack={handleReset} />;
         }
