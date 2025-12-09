@@ -34,6 +34,7 @@ export async function generateContentAction(
     price,
     activities,
     highlights,
+    attractions,
     posterGenerationMethod,
     googleCloudAccessToken,
     googleCloudProjectId,
@@ -47,6 +48,7 @@ export async function generateContentAction(
       destinations: splitByLines(destinations),
       activities: splitByLines(activities),
       highlights: highlights ? splitByLines(highlights) : undefined,
+      attractions: attractions ? splitByLines(attractions) : undefined,
     };
     
     // Step 1 & 2: Generate prompts, captions and hashtags in parallel
@@ -59,10 +61,11 @@ export async function generateContentAction(
       throw new Error('Failed to generate initial content.');
     }
 
-    // Step 3: Generate posters
+    // Step 3: Generate posters from all generated prompts
+    const allPrompts = [...promptsResult.promptsWithText, ...promptsResult.promptsForPhotorealism];
+
     const postersInput: GeneratePostersInput = {
-      ...commonInput,
-      posterPrompts: promptsResult.prompts,
+      posterPrompts: allPrompts,
       posterGenerationMethod,
       googleCloudAccessToken,
       googleCloudProjectId,

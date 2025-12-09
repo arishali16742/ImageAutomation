@@ -8,6 +8,7 @@ export const packageDetailsSchema = z
     destinations: z.string().min(1, 'At least one destination is required.'),
     price: z.string().min(1, 'Price is required.'),
     activities: z.string().min(1, 'At least one activity is required.'),
+    attractions: z.string().min(1, 'At least one attraction is required.'),
     highlights: z.string().optional(),
     posterGenerationMethod: z.enum(['Method 1', 'Method 2'], {
       required_error: 'You need to select a generation method.',

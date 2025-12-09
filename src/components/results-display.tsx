@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, ClipboardCheck, ArrowLeft, Package, FileArchive } from 'lucide-react';
+import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive } from 'lucide-react';
 import { useState } from 'react';
 
 type ResultsDisplayProps = {
@@ -20,7 +20,8 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
 
   const combinedResults: CombinedResult[] = data.posterUrls.map((url, index) => ({
     posterUrl: url,
-    caption: data.captions[index] || 'No caption generated.',
+    // There are 15 posters but only 9 captions. The last 6 posters are photorealistic and don't have captions.
+    caption: data.captions[index] || 'No caption generated for this image.',
   }));
 
   const copyToClipboard = (text: string, type: string, id: string) => {
@@ -43,22 +44,35 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
   
   const downloadImage = async (imageUrl: string, filename: string) => {
     try {
+      // For data URIs, we can create a blob directly.
+      // For external URLs, we need to fetch first.
+      let blob;
+      if (imageUrl.startsWith('data:')) {
+        const res = await fetch(imageUrl);
+        blob = await res.blob();
+      } else {
+        // Use a proxy to fetch external images if CORS is an issue.
+        // This basic fetch works if the server allows cross-origin requests.
         const response = await fetch(imageUrl);
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        a.remove();
+        if (!response.ok) throw new Error('Network response was not ok.');
+        blob = await response.blob();
+      }
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+
     } catch (error) {
         console.error("Download failed", error);
         toast({
             variant: "destructive",
             title: "Download failed",
-            description: "Could not download the image.",
+            description: "Could not download the image. The browser may have blocked it for security reasons (CORS).",
         });
     }
   };
@@ -129,7 +143,7 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
                 <Button size="sm" onClick={() => downloadImage(result.posterUrl, `poster-${index+1}.png`)}>
                     <Download className="mr-2 h-4 w-4" /> Download
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => copyToClipboard(result.caption, 'Caption', `caption-${index}`)}>
+                <Button size="sm" variant="secondary" onClick={() => copyToClipboard(result.caption, 'Caption', `caption-${index}`)} disabled={result.caption === 'No caption generated for this image.'}>
                    {copiedStates[`caption-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
                     Copy
                 </Button>

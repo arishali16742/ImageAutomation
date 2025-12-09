@@ -32,6 +32,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
     defaultValues: {
       country: '',
       destinations: '',
+      attractions: '',
       price: '',
       activities: '',
       highlights: '',
@@ -101,6 +102,21 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
 
             <FormField
               control={form.control}
+              name="attractions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Attractions</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., Fushimi Inari Shrine&#10;Arashiyama Bamboo Grove&#10;Dotonbori" {...field} />
+                  </FormControl>
+                  <FormDescription>List each attraction on a new line. This will be used for photorealistic image generation.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="activities"
               render={({ field }) => (
                 <FormItem>
@@ -145,7 +161,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                         <FormControl>
                           <RadioGroupItem value="Method 1" />
                         </FormControl>
-                        <FormLabel className="font-normal">Method 1 (Imagen API)</FormLabel>
+                        <FormLabel className="font-normal">Method 1 (Imagen API - Placeholder)</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-3 space-y-0">
                         <FormControl>

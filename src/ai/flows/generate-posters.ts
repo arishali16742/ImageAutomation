@@ -3,7 +3,7 @@
 /**
  * @fileOverview Flow for generating travel posters using AI, supporting both Imagen and Gemini APIs.
  *
- * - generatePosters - Generates six posters based on user-provided details and the selected image generation method.
+ * - generatePosters - Generates posters based on user-provided details and the selected image generation method.
  * - GeneratePostersInput - Input type for the generatePosters function.
  * - GeneratePostersOutput - Return type for the generatePosters function, including poster URLs.
  */
@@ -12,11 +12,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GeneratePostersInputSchema = z.object({
-  country: z.string().describe('The country for the travel package.'),
-  destinations: z.array(z.string()).describe('List of destinations covered in the package.'),
-  price: z.string().describe('The price of the travel package.'),
-  activities: z.array(z.string()).describe('List of activities included in the package.'),
-  highlights: z.array(z.string()).optional().describe('Optional highlights of the package.'),
   posterGenerationMethod: z.enum(['Method 1', 'Method 2']).describe('The method to use for poster generation (Method 1: Imagen, Method 2: Gemini).'),
   googleCloudAccessToken: z.string().optional().describe('Google Cloud Access Token (required for Method 1).'),
   googleCloudProjectId: z.string().optional().describe('Google Cloud Project ID (required for Method 1).'),
@@ -63,9 +58,9 @@ const generatePostersFlow = ai.defineFlow(
       // Ensure the images are generated with a 4:5 aspect ratio and no visible text.
       // Store the generated image URLs in the posterUrls array.
       console.log('Imagen API integration placeholder.');
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < posterPrompts.length; i++) {
         // Simulate image generation and URL storage
-        posterUrls.push(`https://example.com/imagen-poster-${i + 1}.jpg`);
+        posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Poster+${i + 1}`);
       }
 
     } else if (posterGenerationMethod === 'Method 2') {
@@ -84,6 +79,7 @@ const generatePostersFlow = ai.defineFlow(
         } else {
           console.error('Failed to generate image for prompt:', prompt);
           // Handle the error appropriately, possibly pushing a default image URL or skipping the image.
+           posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Generation+Failed`);
         }
       }
 

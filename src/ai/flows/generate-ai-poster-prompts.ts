@@ -2,8 +2,8 @@
 /**
  * @fileOverview This file defines a Genkit flow to generate AI poster prompts based on travel package details.
  *
- * The flow takes travel details as input and produces six distinct poster prompts, each designed to guide an AI image generator
- * towards creating visually appealing and text-free travel posters.
+ * The flow takes travel details as input and produces nine distinct poster prompts, each designed to guide an AI image generator
+ * towards creating visually appealing travel posters that include text. An additional 6 prompts are generated for photorealistic images without text.
  *
  * @interface GenerateAiPosterPromptsInput - Defines the input schema for the flow.
  * @interface GenerateAiPosterPromptsOutput - Defines the output schema for the flow.
@@ -19,12 +19,14 @@ const GenerateAiPosterPromptsInputSchema = z.object({
   price: z.string().describe('The price of the travel package.'),
   activities: z.array(z.string()).describe('List of activities included in the package.'),
   highlights: z.array(z.string()).optional().describe('Optional special highlights of the package.'),
+  attractions: z.array(z.string()).optional().describe('Optional list of attractions.'),
 });
 
 export type GenerateAiPosterPromptsInput = z.infer<typeof GenerateAiPosterPromptsInputSchema>;
 
 const GenerateAiPosterPromptsOutputSchema = z.object({
-  prompts: z.array(z.string()).length(6).describe('An array of six AI poster prompts.'),
+  promptsWithText: z.array(z.string()).length(9).describe('An array of nine detailed AI poster prompts that include text.'),
+  promptsForPhotorealism: z.array(z.string()).length(6).describe('An array of six AI poster prompts for generating photorealistic images without text.'),
 });
 
 export type GenerateAiPosterPromptsOutput = z.infer<typeof GenerateAiPosterPromptsOutputSchema>;
@@ -37,34 +39,29 @@ const prompt = ai.definePrompt({
   name: 'generateAiPosterPromptsPrompt',
   input: {schema: GenerateAiPosterPromptsInputSchema},
   output: {schema: GenerateAiPosterPromptsOutputSchema},
-  prompt: `You are a creative director specializing in travel marketing. Generate six distinct poster prompts for a travel package, each optimized for AI image generation. The posters will be used on social media (Instagram and Facebook).
+  prompt: `You are a creative director specializing in travel marketing. Based on the package details below, generate two sets of prompts for an AI image generator.
 
 Package Details:
 Country: {{{country}}}
 Destinations: {{#each destinations}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+Attractions: {{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}Not specified{{/if}}
 Price: {{{price}}}
 Activities: {{#each activities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Highlights: {{#if highlights}}{{#each highlights}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
 
-Each prompt must:
-1.  Describe a specific visual scene related to the destinations, activities or highlights.
-2.  Include a theme: vibrant, luxury, adventure, honeymoon, or budget.
-3.  Include a style: cinematic, travel poster, minimal, or modern.
-4.  Strictly instruct: NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.
-5. Focus on scenery, culture, and landscapes, with a vibrant, cinematic poster style.
-6. Be optimized for a 4:5 ratio (Portrait Instagram format) and high-resolution output.
+Set 1: Prompts for Posters with Text (9 prompts)
+Generate nine distinct, detailed poster prompts. Each prompt should describe a complete travel poster design including a hero image, typography, color palettes, and specific text elements like titles, CTAs, and contact placeholders. The style should vary across themes like modern, luxury, adventure, budget, and romance. These posters are for social media (Instagram/Facebook) and should be in a 4:5 portrait ratio.
 
-Output ONLY an array of 6 strings, each being a poster prompt.  Do not include any other text in your response.
+Example for one prompt with text:
+"Design a vibrant travel poster for 'Positano Explorer: Cultural Escape'. Main Theme: Modern and vibrant holiday vibes with scenic landscapes. Highlight destinations Ravello, Amalfi, Positano. Showcase attractions such as Villa Rufolo and the Amalfi Coast. Design Style: Modern travel agency poster style, bold typography, bright colors (blue, turquoise, gold, white). Include travel elements like an abstract airplane and icons for hotels/flights. Poster Content: Title: 'Positano Explorer: Cultural Escape', Subheading: 'Ravello - Amalfi - Positano', Attractions section, '7 Activities Included', CTA: 'Book Your Tickets Now!', Placeholder for Agency Contact Info. Layout: Large hero image of Ravello at the top, three circular frames below for other destinations, bottom section with package highlights and contact info. Format: High-resolution poster, 4:5 ratio."
 
-Example Output:
-[
-  "Cinematic vista of the Eiffel Tower at sunset, vibrant theme, Parisian travel poster style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.",
-  "Luxury beach resort in Bali, honeymoon theme, minimal style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.",
-  "Adventure shot of hikers in the Swiss Alps, adventure theme, modern style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.",
-  "Vibrant street market in Marrakech, vibrant theme, cinematic style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.",
-  "Picturesque canals of Venice, romantic theme, travel poster style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS.",
-  "Budget-friendly hostel in Bangkok, budget theme, minimal style. NO TEXT, NO WORDS, NO WATERMARKS, NO LOGOS."
-]
+Set 2: Prompts for Photorealistic Images (6 prompts)
+Generate six prompts for creating text-free, photorealistic images. These should focus on specific, vivid scenes based on the provided attractions and destinations. Describe the scene, lighting, style, and camera details to guide the AI.
+
+Example for one photorealistic prompt:
+"Photorealistic image of the Amalfi Coast at golden hour, showcasing the colorful cliffside houses of Positano. A classic Italian convertible speeds along the winding road, with the Tyrrhenian Sea sparkling in the background. Tourists are visible taking photos from a scenic overlook. Hyper-detailed, cinematic lighting, shot on Portra 400 film, 4K resolution. NO TEXT, NO WATERMARKS, NO LOGOS."
+
+Output ONLY a JSON object with two keys: 'promptsWithText' (an array of 9 strings) and 'promptsForPhotorealism' (an array of 6 strings).
 `,
 });
 

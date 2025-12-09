@@ -16,11 +16,12 @@ const GenerateAICaptionsAndHashtagsInputSchema = z.object({
   price: z.string().describe('The price of the travel package.'),
   activities: z.array(z.string()).describe('The activities included in the travel package.'),
   highlights: z.array(z.string()).optional().describe('Optional special highlights of the travel package.'),
+  attractions: z.array(z.string()).optional().describe('Optional list of attractions.'),
 });
 export type GenerateAICaptionsAndHashtagsInput = z.infer<typeof GenerateAICaptionsAndHashtagsInputSchema>;
 
 const GenerateAICaptionsAndHashtagsOutputSchema = z.object({
-  captions: z.array(z.string()).describe('Six attractive 2-3 line captions with hooks, benefits, and CTAs.'),
+  captions: z.array(z.string()).describe('Nine attractive 2-3 line captions with hooks, benefits, and CTAs.'),
   instagramHashtags: z.array(z.string()).describe('Instagram-optimized hashtags.'),
   facebookHashtags: z.array(z.string()).describe('Facebook-optimized hashtags.'),
 });
@@ -34,15 +35,16 @@ const prompt = ai.definePrompt({
   name: 'generateAICaptionsAndHashtagsPrompt',
   input: {schema: GenerateAICaptionsAndHashtagsInputSchema},
   output: {schema: GenerateAICaptionsAndHashtagsOutputSchema},
-  prompt: `You are a social media expert specializing in creating engaging content for travel businesses. Generate six attractive 2-3 line captions with hooks, benefits, and CTAs, along with Instagram-optimized and Facebook-optimized hashtags for a travel package. The hashtags should include a mix of travel, country, destination, trending, and low/medium competition tags.
+  prompt: `You are a social media expert specializing in creating engaging content for travel businesses. Generate nine attractive 2-3 line captions with hooks, benefits, and CTAs, along with Instagram-optimized and Facebook-optimized hashtags for a travel package. The hashtags should include a mix of travel, country, destination, trending, and low/medium competition tags.
 
 Country: {{{country}}}
 Destinations: {{#each destinations}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+Attractions: {{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}Not specified{{/if}}
 Price: {{{price}}}
 Activities: {{#each activities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Highlights: {{#if highlights}}{{#each highlights}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}No special highlights{{/if}}
 
-Output the captions, instagram hashtags and facebook hashtags as a JSON object.`, 
+Output the 9 captions, instagram hashtags and facebook hashtags as a JSON object.`, 
 });
 
 const generateAICaptionsAndHashtagsFlow = ai.defineFlow(
