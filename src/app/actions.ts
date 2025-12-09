@@ -5,14 +5,11 @@ import {
   generateAICaptionsAndHashtags,
   type GenerateAICaptionsAndHashtagsInput,
 } from '@/ai/flows/generate-ai-captions-hashtags';
-import {
-  generateAiPosterPrompts,
-  type GenerateAiPosterPromptsInput,
-} from '@/ai/flows/generate-ai-poster-prompts';
 import { generatePosters } from '@/ai/flows/generate-posters';
 import { generatePhotorealisticImages } from '@/ai/flows/generate-photorealistic-images';
 import type { GeneratedContent, PackageDetails } from '@/lib/definitions';
 import { packageDetailsSchema } from '@/lib/definitions';
+import { generateAiPosterPrompts } from '@/ai/flows/generate-ai-poster-prompts';
 
 function splitByLines(input: string): string[] {
   return input.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -59,9 +56,10 @@ export async function generateContentAction(
         attractions: attractions ? splitByLines(attractions) : undefined,
       };
 
-      // Step 1: Generate prompts and captions/hashtags in parallel
-      const [promptsResult, captionsAndHashtagsResult] = await Promise.all([
-        generateAiPosterPrompts(commonInput as GenerateAiPosterPromptsInput),
+      const promptsResult = await generateAiPosterPrompts(commonInput);
+
+      // Step 1: Generate captions/hashtags in parallel
+      const [captionsAndHashtagsResult] = await Promise.all([
         generateAICaptionsAndHashtags(
           commonInput as GenerateAICaptionsAndHashtagsInput
         ),
@@ -70,9 +68,9 @@ export async function generateContentAction(
       if (!promptsResult || !captionsAndHashtagsResult) {
         throw new Error('Failed to generate initial content.');
       }
-
-      // Step 2: Generate images based on selection
+      
       const posterGenInput = {
+        ...commonInput,
         posterPrompts: promptsResult.promptsWithText,
         useAdvancedProvider,
         googleCloudAccessToken,
@@ -90,7 +88,7 @@ export async function generateContentAction(
 
       const imageGenerationPromises = [];
       if (genPosters) {
-        imageGenerationPromises.push(generatePosters(posterGenInput));
+        imageGenerationPromises.push(generatePosters(posterGenInput as any));
       }
       if (genPhotorealistic) {
         imageGenerationPromises.push(
