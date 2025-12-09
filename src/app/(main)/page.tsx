@@ -7,7 +7,7 @@ import { generateContentAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { GenerationState, PackageDetails } from '@/lib/definitions';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Bot, ServerCrash, Wand2 } from 'lucide-react';
+import { Bot, ServerCrash, Wand2, LoaderCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
