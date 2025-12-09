@@ -52,15 +52,22 @@ const generatePostersFlow = ai.defineFlow(
       if (!googleCloudAccessToken || !googleCloudProjectId) {
         throw new Error('Google Cloud Access Token and Project ID are required for Method 1.');
       }
+      
+      for (const prompt of posterPrompts) {
+        const { media } = await ai.generate({
+          model: 'googleai/gemini-2.5-flash-image-preview',
+          prompt: prompt,
+           config: {
+            responseModalities: ['TEXT', 'IMAGE'],
+          },
+        });
 
-      // Placeholder for Imagen API integration
-      // Implement the Imagen API call logic here using the provided access token, project ID, and prompts.
-      // Ensure the images are generated with a 4:5 aspect ratio and no visible text.
-      // Store the generated image URLs in the posterUrls array.
-      console.log('Imagen API integration placeholder.');
-      for (let i = 0; i < posterPrompts.length; i++) {
-        // Simulate image generation and URL storage
-        posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Poster+${i + 1}`);
+        if (media?.url) {
+          posterUrls.push(media.url);
+        } else {
+          console.error('Failed to generate image for prompt:', prompt);
+           posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Generation+Failed`);
+        }
       }
 
     } else if (posterGenerationMethod === 'Method 2') {
@@ -74,7 +81,6 @@ const generatePostersFlow = ai.defineFlow(
           prompt: prompt,
            config: {
             responseModalities: ['TEXT', 'IMAGE'],
-            aspectRatio: '4:5',
           },
         });
 
