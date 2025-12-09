@@ -9,6 +9,7 @@ import {
   type GenerateAiPosterPromptsInput,
 } from '@/ai/flows/generate-ai-poster-prompts';
 import { generatePosters, type GeneratePostersInput } from '@/ai/flows/generate-posters';
+import { generatePhotorealisticImages } from '@/ai/flows/generate-photorealistic-images';
 import type { GeneratedContent, PackageDetails } from '@/lib/definitions';
 import { packageDetailsSchema } from '@/lib/definitions';
 
@@ -51,7 +52,7 @@ export async function generateContentAction(
       attractions: attractions ? splitByLines(attractions) : undefined,
     };
     
-    // Step 1 & 2: Generate prompts, captions and hashtags in parallel
+    // Step 1: Generate all prompts and captions/hashtags in parallel
     const [promptsResult, captionsAndHashtagsResult] = await Promise.all([
       generateAiPosterPrompts(commonInput as GenerateAiPosterPromptsInput),
       generateAICaptionsAndHashtags(commonInput as GenerateAICaptionsAndHashtagsInput),
@@ -61,26 +62,41 @@ export async function generateContentAction(
       throw new Error('Failed to generate initial content.');
     }
 
-    // Step 3: Generate posters from all generated prompts
-    const allPrompts = [...promptsResult.promptsWithText, ...promptsResult.promptsForPhotorealism];
-
-    const postersInput: GeneratePostersInput = {
-      posterPrompts: allPrompts,
+    // Step 2: Generate the 6 photorealistic images and 9 posters in parallel
+    const posterGenInput: GeneratePostersInput = {
+      posterPrompts: promptsResult.promptsWithText,
       posterGenerationMethod,
       googleCloudAccessToken,
       googleCloudProjectId,
       geminiApiKey,
     };
 
-    const postersResult = await generatePosters(postersInput);
+    const photorealisticGenInput: GeneratePostersInput = {
+        posterPrompts: promptsResult.promptsForPhotorealism,
+        posterGenerationMethod,
+        googleCloudAccessToken,
+        googleCloudProjectId,
+        geminiApiKey,
+    }
+
+    const [postersResult, photorealisticImagesResult] = await Promise.all([
+        generatePosters(posterGenInput),
+        generatePhotorealisticImages(photorealisticGenInput),
+    ]);
+    
     if (!postersResult || !postersResult.posterUrls || postersResult.posterUrls.length === 0) {
         throw new Error('Failed to generate posters. The AI model may have refused to generate images for the given prompts.');
+    }
+
+    if (!photorealisticImagesResult || !photorealisticImagesResult.posterUrls || photorealisticImagesResult.posterUrls.length === 0) {
+        throw new Error('Failed to generate photorealistic images. The AI model may have refused to generate images for the given prompts.');
     }
 
     // Combine results
     const combinedData: GeneratedContent = {
       ...captionsAndHashtagsResult,
-      posterUrls: postersResult.posterUrls,
+      // The 9 posters with text come first, then the 6 photorealistic images
+      posterUrls: [...postersResult.posterUrls, ...photorealisticImagesResult.posterUrls],
     };
 
     return { success: true, data: combinedData };

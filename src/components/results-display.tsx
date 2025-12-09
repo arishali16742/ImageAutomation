@@ -18,11 +18,23 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
   const { toast } = useToast();
   const [copiedStates, setCopiedStates] = useState<{[key: string]: boolean}>({});
 
-  const combinedResults: CombinedResult[] = data.posterUrls.map((url, index) => ({
+  const postersWithText = data.posterUrls.slice(0, 9);
+  const photorealisticImages = data.posterUrls.slice(9);
+
+  const combinedResults: CombinedResult[] = postersWithText.map((url, index) => ({
     posterUrl: url,
-    // There are 15 posters but only 9 captions. The last 6 posters are photorealistic and don't have captions.
     caption: data.captions[index] || 'No caption generated for this image.',
+    title: `Poster ${index + 1}`
   }));
+
+  photorealisticImages.forEach((url, index) => {
+    combinedResults.push({
+        posterUrl: url,
+        caption: 'Photorealistic image, no caption.',
+        title: `Image ${index + 1}`
+    })
+  });
+
 
   const copyToClipboard = (text: string, type: string, id: string) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -79,10 +91,12 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
 
   const downloadAllImages = () => {
     data.posterUrls.forEach((url, index) => {
-        downloadImage(url, `poster-${index + 1}.png`);
+        const type = index < 9 ? 'poster' : 'image';
+        const num = index < 9 ? index + 1 : index - 8;
+        downloadImage(url, `${type}-${num}.png`);
     });
     toast({
-      title: "Downloading All Posters",
+      title: "Downloading All Images",
       description: "Your downloads have started.",
     });
   };
@@ -108,7 +122,7 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
         <div className="flex flex-wrap gap-2">
             <Button onClick={downloadAllImages}>
                 <FileArchive className="mr-2 h-4 w-4" />
-                Download All Posters
+                Download All Images
             </Button>
             <Button variant="secondary" onClick={copyAllCaptions}>
                 <Copy className="mr-2 h-4 w-4" />
@@ -121,13 +135,13 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
         {combinedResults.map((result, index) => (
           <Card key={index} className="flex flex-col">
             <CardHeader>
-               <CardTitle className="font-headline">Poster {index + 1}</CardTitle>
+               <CardTitle className="font-headline">{result.title}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 flex-grow">
               <div className="aspect-[4/5] relative w-full rounded-md overflow-hidden bg-muted">
                 <Image
                   src={result.posterUrl}
-                  alt={`Generated Poster ${index + 1}`}
+                  alt={`Generated Content ${index + 1}`}
                   fill
                   className="object-cover"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -140,10 +154,10 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
             </CardContent>
             <CardFooter className="flex-col items-start gap-4">
                <div className="flex gap-2">
-                <Button size="sm" onClick={() => downloadImage(result.posterUrl, `poster-${index+1}.png`)}>
+                <Button size="sm" onClick={() => downloadImage(result.posterUrl, `${result.title.replace(' ', '-')}.png`)}>
                     <Download className="mr-2 h-4 w-4" /> Download
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => copyToClipboard(result.caption, 'Caption', `caption-${index}`)} disabled={result.caption === 'No caption generated for this image.'}>
+                <Button size="sm" variant="secondary" onClick={() => copyToClipboard(result.caption, 'Caption', `caption-${index}`)} disabled={result.caption.includes('No caption')}>
                    {copiedStates[`caption-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
                     Copy
                 </Button>

@@ -47,55 +47,28 @@ const generatePostersFlow = ai.defineFlow(
     } = input;
 
     const posterUrls: string[] = [];
-
-    if (posterGenerationMethod === 'Method 1') {
-      if (!googleCloudAccessToken || !googleCloudProjectId) {
-        throw new Error('Google Cloud Access Token and Project ID are required for Method 1.');
-      }
-      
-      for (const prompt of posterPrompts) {
-        const { media } = await ai.generate({
+    const promises = posterPrompts.map(prompt => {
+        return ai.generate({
           model: 'googleai/gemini-2.5-flash-image-preview',
-          prompt: prompt,
-           config: {
-            responseModalities: ['TEXT', 'IMAGE'],
+          prompt: [
+            { text: prompt }
+          ],
+          config: {
+            responseModalities: ['IMAGE'],
           },
         });
+    });
 
-        if (media?.url) {
-          posterUrls.push(media.url);
-        } else {
-          console.error('Failed to generate image for prompt:', prompt);
-           posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Generation+Failed`);
-        }
+    const results = await Promise.allSettled(promises);
+
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled' && result.value.media?.url) {
+        posterUrls.push(result.value.media.url);
+      } else {
+        console.error(`Failed to generate image for prompt ${index}:`, result.status === 'rejected' ? result.reason: 'No media URL found');
+        posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Generation+Failed`);
       }
-
-    } else if (posterGenerationMethod === 'Method 2') {
-      if (!geminiApiKey) {
-        throw new Error('Gemini API Key is required for Method 2.');
-      }
-
-      for (const prompt of posterPrompts) {
-        const { media } = await ai.generate({
-          model: 'googleai/gemini-2.5-flash-image-preview',
-          prompt: prompt,
-           config: {
-            responseModalities: ['TEXT', 'IMAGE'],
-          },
-        });
-
-        if (media?.url) {
-          posterUrls.push(media.url);
-        } else {
-          console.error('Failed to generate image for prompt:', prompt);
-          // Handle the error appropriately, possibly pushing a default image URL or skipping the image.
-           posterUrls.push(`https://placehold.co/600x750/EEE/31343C?text=Generation+Failed`);
-        }
-      }
-
-    } else {
-      throw new Error('Invalid poster generation method selected.');
-    }
+    });
 
     return { posterUrls };
   }

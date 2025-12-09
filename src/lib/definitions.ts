@@ -61,6 +61,7 @@ export type GeneratedContent = GenerateAICaptionsAndHashtagsOutput & GeneratePos
 export type CombinedResult = {
   posterUrl: string;
   caption: string;
+  title: string;
 };
 
 export type GenerationState = {
