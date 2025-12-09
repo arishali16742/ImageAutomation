@@ -70,8 +70,12 @@ const generatePostersFlow = ai.defineFlow(
 
       for (const prompt of posterPrompts) {
         const { media } = await ai.generate({
-          model: 'googleai/imagen-4.0-fast-generate-001',
+          model: 'googleai/gemini-2.5-flash-image-preview',
           prompt: prompt,
+           config: {
+            responseModalities: ['TEXT', 'IMAGE'],
+            aspectRatio: '4:5',
+          },
         });
 
         if (media?.url) {
