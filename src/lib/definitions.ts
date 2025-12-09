@@ -28,18 +28,6 @@ export const packageDetailsSchema = z.object({
       path: ['googleCloudProjectId'], 
     }
   )
-  .refine(
-    (data) => {
-        if (!data.useAdvancedProvider) {
-            return !!data.geminiApiKey;
-        }
-        return true;
-    },
-    {
-        message: 'Gemini API Key is required when not using the advanced provider.',
-        path: ['geminiApiKey'],
-    }
-  )
   .refine(data => data.generatePosters || data.generatePhotorealistic, {
       message: "You must select at least one type of content to generate.",
       path: ["generatePosters"] // Or just use a general error message
