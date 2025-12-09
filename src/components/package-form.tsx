@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,9 +18,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Wand2, LoaderCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Checkbox } from './ui/checkbox';
+import { Separator } from './ui/separator';
 
 type PackageFormProps = {
     onFormSubmit: (data: PackageDetails) => Promise<void>;
@@ -36,14 +38,16 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       price: '',
       activities: '',
       highlights: '',
-      posterGenerationMethod: undefined,
+      generatePosters: true,
+      generatePhotorealistic: true,
+      useAdvancedProvider: false,
       googleCloudAccessToken: '',
       googleCloudProjectId: '',
       geminiApiKey: '',
     },
   });
 
-  const generationMethod = form.watch('posterGenerationMethod');
+  const useAdvanced = form.watch('useAdvancedProvider');
 
   return (
     <Card className="max-w-3xl mx-auto">
@@ -64,7 +68,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                     <FormItem>
                     <FormLabel>Country</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., Japan" {...field} />
+                        <Input placeholder="e.g., Italy" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -145,85 +149,127 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="posterGenerationMethod"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Poster Generation Method</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col space-y-1"
-                    >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="Method 1" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Method 1 (Imagen API - Placeholder)</FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
-                        <FormControl>
-                          <RadioGroupItem value="Method 2" />
-                        </FormControl>
-                        <FormLabel className="font-normal">Method 2 (Gemini Image Generation)</FormLabel>
-                      </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <Separator />
 
-            {generationMethod === 'Method 1' && (
-              <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
-                <FormField
-                  control={form.control}
-                  name="googleCloudProjectId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Google Cloud Project ID</FormLabel>
-                      <FormControl>
-                        <Input placeholder="your-gcp-project-id" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="googleCloudAccessToken"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Google Cloud Access Token</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="your-access-token" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            )}
+            <div className="space-y-4">
+                 <FormLabel>Content to Generate</FormLabel>
+                 <div className="flex flex-col sm:flex-row gap-4">
+                    <FormField
+                    control={form.control}
+                    name="generatePosters"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1">
+                        <FormControl>
+                            <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                            <FormLabel>Posters with Text</FormLabel>
+                            <FormDescription>
+                            Generate 9 posters with titles and CTAs.
+                            </FormDescription>
+                        </div>
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="generatePhotorealistic"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 flex-1">
+                        <FormControl>
+                            <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                            <FormLabel>Photorealistic Images</FormLabel>
+                            <FormDescription>
+                            Generate 6 text-free images of attractions.
+                            </FormDescription>
+                        </div>
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                 <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+            </div>
 
-            {generationMethod === 'Method 2' && (
-              <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+            <Separator />
+            
+            <div className="space-y-4">
                 <FormField
-                  control={form.control}
-                  name="geminiApiKey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Gemini API Key</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="your-gemini-api-key" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                    control={form.control}
+                    name="useAdvancedProvider"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                                <FormLabel className="text-base">Use Advanced Provider</FormLabel>
+                                <FormDescription>
+                                Use Google Cloud Project ID and Access Token instead of a Gemini API Key.
+                                </FormDescription>
+                            </div>
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
                 />
-              </div>
-            )}
+
+                {useAdvanced ? (
+                <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                    <FormField
+                    control={form.control}
+                    name="googleCloudProjectId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Google Cloud Project ID</FormLabel>
+                        <FormControl>
+                            <Input placeholder="your-gcp-project-id" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="googleCloudAccessToken"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Google Cloud Access Token</FormLabel>
+                        <FormControl>
+                            <Input type="password" placeholder="your-access-token" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                ) : (
+                <div className="space-y-4 p-4 border rounded-lg bg-muted/30">
+                    <FormField
+                    control={form.control}
+                    name="geminiApiKey"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Gemini API Key</FormLabel>
+                        <FormControl>
+                            <Input type="password" placeholder="your-gemini-api-key" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                )}
+            </div>
+
 
             <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto" size="lg">
               {isSubmitting ? (

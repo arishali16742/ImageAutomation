@@ -1,49 +1,43 @@
+
 'use client';
 
 import Image from 'next/image';
 import type { GeneratedContent, CombinedResult } from '@/lib/definitions';
 import { Button } from './ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive } from 'lucide-react';
+import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive, Image as ImageIcon, VenetianMask } from 'lucide-react';
 import { useState } from 'react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 type ResultsDisplayProps = {
-  data: GeneratedContent;
+  results: GeneratedContent[];
   onBack: () => void;
 };
 
-export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
+type CopiedStates = { [key: string]: boolean };
+
+function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, campaignIndex: number }) {
   const { toast } = useToast();
-  const [copiedStates, setCopiedStates] = useState<{[key: string]: boolean}>({});
+  const [copiedStates, setCopiedStates] = useState<CopiedStates>({});
 
-  const postersWithText = data.posterUrls.slice(0, 9);
-  const photorealisticImages = data.posterUrls.slice(9);
+  const postersWithText = result.posterUrls || [];
+  const photorealisticImages = result.photorealisticImageUrls || [];
 
-  const combinedResults: CombinedResult[] = postersWithText.map((url, index) => ({
-    posterUrl: url,
-    caption: data.captions[index] || 'No caption generated for this image.',
-    title: `Poster ${index + 1}`
-  }));
-
-  photorealisticImages.forEach((url, index) => {
-    combinedResults.push({
-        posterUrl: url,
-        caption: 'Photorealistic image, no caption.',
-        title: `Image ${index + 1}`
-    })
-  });
-
-
-  const copyToClipboard = (text: string, type: string, id: string) => {
+  const handleCopyToClipboard = (text: string, type: string, id: string) => {
     navigator.clipboard.writeText(text).then(() => {
       toast({
         title: 'Copied to clipboard!',
         description: `${type} have been copied.`,
       });
-      setCopiedStates(prev => ({...prev, [id]: true}));
-      setTimeout(() => setCopiedStates(prev => ({...prev, [id]: false})), 2000);
+      setCopiedStates((prev) => ({ ...prev, [id]: true }));
+      setTimeout(() => setCopiedStates((prev) => ({ ...prev, [id]: false })), 2000);
     }).catch(err => {
       console.error('Failed to copy: ', err);
       toast({
@@ -53,23 +47,18 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
       });
     });
   };
-  
-  const downloadImage = async (imageUrl: string, filename: string) => {
+
+  const handleDownloadImage = async (imageUrl: string, filename: string) => {
     try {
-      // For data URIs, we can create a blob directly.
-      // For external URLs, we need to fetch first.
       let blob;
       if (imageUrl.startsWith('data:')) {
         const res = await fetch(imageUrl);
         blob = await res.blob();
       } else {
-        // Use a proxy to fetch external images if CORS is an issue.
-        // This basic fetch works if the server allows cross-origin requests.
         const response = await fetch(imageUrl);
         if (!response.ok) throw new Error('Network response was not ok.');
         blob = await response.blob();
       }
-
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -78,95 +67,92 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
       a.click();
       window.URL.revokeObjectURL(url);
       a.remove();
-
     } catch (error) {
-        console.error("Download failed", error);
-        toast({
-            variant: "destructive",
-            title: "Download failed",
-            description: "Could not download the image. The browser may have blocked it for security reasons (CORS).",
-        });
+      console.error("Download failed", error);
+      toast({
+        variant: "destructive",
+        title: "Download failed",
+        description: "Could not download the image.",
+      });
     }
   };
-
-  const downloadAllImages = () => {
-    data.posterUrls.forEach((url, index) => {
-        const type = index < 9 ? 'poster' : 'image';
-        const num = index < 9 ? index + 1 : index - 8;
-        downloadImage(url, `${type}-${num}.png`);
-    });
-    toast({
-      title: "Downloading All Images",
-      description: "Your downloads have started.",
-    });
-  };
   
-  const copyAllCaptions = () => {
-    const allCaptions = data.captions.map((caption, i) => `Caption ${i+1}:\n${caption}`).join('\n\n');
-    copyToClipboard(allCaptions, 'All captions', 'all-captions');
-  };
-  
-  const copyAllHashtags = (type: 'instagram' | 'facebook') => {
-    const hashtags = type === 'instagram' ? data.instagramHashtags : data.facebookHashtags;
-    const allHashtags = hashtags.join(' ');
-    copyToClipboard(allHashtags, `All ${type} hashtags`, `all-${type}-hashtags`);
-  };
+  const getFileName = (baseName: string, index: number) => {
+      const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
+      const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
+      return `${country}-${dest}-${baseName}-${index + 1}.png`;
+  }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap gap-4 items-center justify-between">
-        <Button variant="outline" onClick={onBack}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Create Another
-        </Button>
-        <div className="flex flex-wrap gap-2">
-            <Button onClick={downloadAllImages}>
-                <FileArchive className="mr-2 h-4 w-4" />
-                Download All Images
-            </Button>
-            <Button variant="secondary" onClick={copyAllCaptions}>
-                <Copy className="mr-2 h-4 w-4" />
-                Copy All Captions
-            </Button>
-        </div>
-      </div>
+    <Tabs defaultValue="all-images">
+      <TabsList className='mb-4'>
+        <TabsTrigger value="all-images">All Images</TabsTrigger>
+        <TabsTrigger value="hashtags">Hashtags</TabsTrigger>
+      </TabsList>
       
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {combinedResults.map((result, index) => (
-          <Card key={index} className="flex flex-col">
-            <CardHeader>
-               <CardTitle className="font-headline">{result.title}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 flex-grow">
-              <div className="aspect-[4/5] relative w-full rounded-md overflow-hidden bg-muted">
-                <Image
-                  src={result.posterUrl}
-                  alt={`Generated Content ${index + 1}`}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              </div>
-              <div>
-                <h4 className="font-semibold mb-2">Caption</h4>
-                <p className="text-sm text-muted-foreground">{result.caption}</p>
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col items-start gap-4">
-               <div className="flex gap-2">
-                <Button size="sm" onClick={() => downloadImage(result.posterUrl, `${result.title.replace(' ', '-')}.png`)}>
-                    <Download className="mr-2 h-4 w-4" /> Download
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => copyToClipboard(result.caption, 'Caption', `caption-${index}`)} disabled={result.caption.includes('No caption')}>
-                   {copiedStates[`caption-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                    Copy
-                </Button>
-               </div>
-            </CardFooter>
-          </Card>
-        ))}
+      <TabsContent value="all-images">
+        <Tabs defaultValue="posters">
+            <TabsList className='mb-4'>
+                <TabsTrigger value="posters">Posters</TabsTrigger>
+                <TabsTrigger value="photorealistic">Photorealistic</TabsTrigger>
+            </TabsList>
+            <TabsContent value="posters">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {postersWithText.map((url, index) => (
+                        <Card key={`poster-${campaignIndex}-${index}`} className="flex flex-col">
+                            <CardHeader>
+                                <CardTitle className='font-headline'>Poster {index + 1}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4 flex-grow">
+                                <div className="aspect-[4/5] relative w-full rounded-md overflow-hidden bg-muted">
+                                    <Image src={url} alt={`Generated Poster ${index + 1}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2">Caption</h4>
+                                    <p className="text-sm text-muted-foreground">{result.captions[index] || 'No caption generated.'}</p>
+                                </div>
+                            </CardContent>
+                            <CardFooter className="flex-col items-start gap-4">
+                                <div className="flex gap-2">
+                                    <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('poster', index))}>
+                                        <Download className="mr-2 h-4 w-4" /> Download
+                                    </Button>
+                                    <Button size="sm" variant="secondary" onClick={() => handleCopyToClipboard(result.captions[index], 'Caption', `caption-${campaignIndex}-${index}`)}>
+                                        {copiedStates[`caption-${campaignIndex}-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                                        Copy
+                                    </Button>
+                                </div>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
+            </TabsContent>
+            <TabsContent value="photorealistic">
+                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {photorealisticImages.map((url, index) => (
+                        <Card key={`photo-${campaignIndex}-${index}`} className="flex flex-col">
+                           <CardHeader>
+                                <CardTitle className='font-headline'>Image {index + 1}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4 flex-grow">
+                                <div className="aspect-[4/5] relative w-full rounded-md overflow-hidden bg-muted">
+                                    <Image src={url} alt={`Generated Photorealistic Image ${index + 1}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+                                </div>
+                            </CardContent>
+                            <CardFooter>
+                                <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('image', index))}>
+                                    <Download className="mr-2 h-4 w-4" /> Download
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
+            </TabsContent>
+        </Tabs>
+      </TabsContent>
 
-        <Card className="md:col-span-2 lg:col-span-3">
+      <TabsContent value="hashtags">
+        <Card>
              <CardHeader>
                <CardTitle className="font-headline">Generated Hashtags</CardTitle>
             </CardHeader>
@@ -178,10 +164,10 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
                             <TabsTrigger value="facebook">Facebook</TabsTrigger>
                         </TabsList>
                         <div className="flex gap-2">
-                            <Button variant="outline" size="sm" onClick={() => copyAllHashtags('instagram')}>
+                             <Button variant="outline" size="sm" onClick={() => handleCopyToClipboard(result.instagramHashtags.join(' '), 'Instagram Hashtags', `insta-all-${campaignIndex}`)}>
                                 Copy Insta Hashtags
                             </Button>
-                            <Button variant="outline" size="sm" onClick={() => copyAllHashtags('facebook')}>
+                            <Button variant="outline" size="sm" onClick={() => handleCopyToClipboard(result.facebookHashtags.join(' '), 'Facebook Hashtags', `fb-all-${campaignIndex}`)}>
                                 Copy Facebook Hashtags
                             </Button>
                         </div>
@@ -189,21 +175,83 @@ export function ResultsDisplay({ data, onBack }: ResultsDisplayProps) {
                     <TabsContent value="instagram">
                         <div className="p-4 border rounded-lg bg-background">
                             <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                {data.instagramHashtags.join(' ')}
+                                {result.instagramHashtags.join(' ')}
                             </p>
                         </div>
                     </TabsContent>
                     <TabsContent value="facebook">
                         <div className="p-4 border rounded-lg bg-background">
                             <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                {data.facebookHashtags.join(' ')}
+                                {result.facebookHashtags.join(' ')}
                             </p>
                         </div>
                     </TabsContent>
                 </Tabs>
             </CardContent>
         </Card>
+      </TabsContent>
+    </Tabs>
+  )
+}
+
+export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
+  const downloadAllImagesForCampaign = (result: GeneratedContent) => {
+    const images = [...(result.posterUrls || []), ...(result.photorealisticImageUrls || [])];
+    images.forEach((url, index) => {
+        const type = index < (result.posterUrls?.length || 0) ? 'poster' : 'image';
+        const num = index < (result.posterUrls?.length || 0) ? index : index - (result.posterUrls?.length || 0);
+        const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
+        const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
+        const filename = `${country}-${dest}-${type}-${num + 1}.png`;
+        
+        // This re-uses the download function but we need to instantiate it or pass it down.
+        // For simplicity, we just call the logic again.
+         fetch(url).then(res => res.blob()).then(blob => {
+             const blobUrl = window.URL.createObjectURL(blob);
+             const a = document.createElement('a');
+             a.href = blobUrl;
+             a.download = filename;
+             document.body.appendChild(a);
+             a.click();
+             window.URL.revokeObjectURL(blobUrl);
+             a.remove();
+         });
+    });
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <Button variant="outline" onClick={onBack}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Create Another
+        </Button>
       </div>
+      
+      <Accordion type="single" collapsible className="w-full" defaultValue='item-0'>
+        {results.map((result, index) => (
+          <AccordionItem value={`item-${index}`} key={index}>
+            <AccordionTrigger>
+                <div className='flex items-center gap-4'>
+                    <VenetianMask className='h-6 w-6' />
+                    <div className='text-left'>
+                        <h3 className='text-lg font-semibold font-headline'>{result.campaignTitle}</h3>
+                        <p className='text-sm text-muted-foreground'>{result.destinations.join(', ')}</p>
+                    </div>
+                </div>
+            </AccordionTrigger>
+            <AccordionContent className='p-2'>
+              <div className='flex justify-end mb-4'>
+                 <Button onClick={() => downloadAllImagesForCampaign(result)}>
+                    <FileArchive className="mr-2 h-4 w-4" />
+                    Download All Images for this Campaign
+                </Button>
+              </div>
+              <CampaignResult result={result} campaignIndex={index} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </div>
   );
 }

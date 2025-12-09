@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -12,7 +13,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GeneratePostersInputSchema = z.object({
-  posterGenerationMethod: z.enum(['Method 1', 'Method 2']).describe('The method to use for poster generation (Method 1: Imagen, Method 2: Gemini).'),
+  useAdvancedProvider: z.boolean().optional().default(false),
   googleCloudAccessToken: z.string().optional().describe('Google Cloud Access Token (required for Method 1).'),
   googleCloudProjectId: z.string().optional().describe('Google Cloud Project ID (required for Method 1).'),
   geminiApiKey: z.string().optional().describe('Gemini API Key (required for Method 2).'),
@@ -39,10 +40,6 @@ const generatePostersFlow = ai.defineFlow(
   },
   async input => {
     const {
-      posterGenerationMethod,
-      googleCloudAccessToken,
-      googleCloudProjectId,
-      geminiApiKey,
       posterPrompts,
     } = input;
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -48,7 +49,8 @@ export default function GeneratorPage() {
 
   const handleFormSubmit = async (data: PackageDetails) => {
     setState({ status: 'loading', data: null, error: null });
-    const result = await generateContentAction(data);
+    // Wrap single package in an array for the action
+    const result = await generateContentAction([data]);
     if (result.success && result.data) {
       setState({ status: 'success', data: result.data, error: null });
     } else {
@@ -82,7 +84,7 @@ export default function GeneratorPage() {
         )
       case 'success':
         if (state.data) {
-          return <ResultsDisplay data={state.data} onBack={handleReset} />;
+          return <ResultsDisplay results={state.data} onBack={handleReset} />;
         }
         // This case should ideally not be reached if data is always present on success
         setState({ status: 'error', data: null, error: 'Successfully generated but data is missing.' });
