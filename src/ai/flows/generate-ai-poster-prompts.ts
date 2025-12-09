@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow to generate AI poster prompts based on travel package details.
@@ -48,43 +49,28 @@ Attractions: {{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}}
 Price: {{{price}}}
 Activities: {{#each activities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Highlights: {{#if highlights}}{{#each highlights}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
-Static Contact Info: Visit: PassportAdventures, Contact: 9910565588
 
-Set 1: Prompts for Posters with Text (9 prompts)
-Generate nine distinct, detailed poster prompts. Each prompt must follow a different theme (e.g., Modern, Adventure, Luxury, Discount, Tropical, Group, Nightlife, Romantic). Each prompt must describe a complete travel poster design including a hero image, typography, color palettes, and specific text elements. The placeholders for Agency Contact Info must be filled with the static contact info provided.
+First, generate a set of 9 creative and diverse poster prompts that include text. The prompts should follow different themes (Modern, Adventure, Luxury, Discount, Tropical, Group, Nightlife, Romantic). Each prompt must describe a complete travel poster design, including a hero image, typography, color palette, and specific text elements. The placeholders for "Agency Contact Info" should be filled with "Visit: PassportAdventures, Contact: 9910565588".
 
-Each of the 9 prompts must be structured EXACTLY like this example:
+Here is an example of a single, well-structured prompt for a travel package to Italy. Use this as a guide for the structure and detail for each of the 9 prompts you generate for the user's package details:
+
 "Design a vibrant travel poster for '{{{country}}} Cultural Immersion'.
-
 Main Theme: Modern and vibrant holiday vibes with scenic landscapes.
 Highlight the destinations: {{#each destinations}}{{{this}}}{{#unless @last}} - {{/unless}}{{/each}}.
 Showcase attractions: {{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}} | {{/unless}}{{/each}}{{else}}Cultural landmarks{{/if}}.
-
-Design Style:
-- Modern travel agency poster style with bold typography and bright colors (e.g., blue, turquoise, gold, white).
-- Include travel elements like an abstract airplane, suitcase, or icons for hotels, flights, and tours.
-
+Design Style: Modern travel agency poster style with bold typography and bright colors (e.g., blue, turquoise, gold, white). Include travel elements like an abstract airplane, suitcase, or icons for hotels, flights, and tours.
 Poster Content:
 - Title: '{{{country}}} Cultural Immersion'
 - Subheading: '{{#each destinations}}{{{this}}}{{#unless @last}} - {{/unless}}{{/each}}'
 - Attractions section: '{{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}} | {{/unless}}{{/each}}{{else}}Explore top sights{{/if}}'
 - Call to Action: 'Book Your Tickets Now!'
 - Agency Contact Info: 'Visit: PassportAdventures, Contact: 9910565588'
+Layout: Large hero image of the primary destination at the top. Three circular frames below for other destinations. Bottom section with package highlights and contact info. Clean, professional, and eye-catching.
+Format: High-resolution poster, 4:5 ratio."
 
-Layout:
-- Large hero image of the primary destination at the top.
-- Three circular frames below for other destinations.
-- Bottom section with package highlights and contact info.
-- Clean, professional, and eye-catching.
+Second, generate a set of 6 prompts for creating text-free, photorealistic images. These should focus on specific, vivid scenes based on the provided attractions and destinations. Describe the scene, lighting, style, and camera details.
 
-Format:
-- High-resolution poster, 4:5 ratio."
-
-
-Set 2: Prompts for Photorealistic Images (6 prompts)
-Generate six prompts for creating text-free, photorealistic images. These should focus on specific, vivid scenes based on the provided attractions and destinations. Describe the scene, lighting, style, and camera details to guide the AI.
-
-Example for one photorealistic prompt:
+Here is an example for one photorealistic prompt:
 "Photorealistic image of the Amalfi Coast at golden hour, showcasing the colorful cliffside houses of Positano. A classic Italian convertible speeds along the winding road, with the Tyrrhenian Sea sparkling in the background. Tourists are visible taking photos from a scenic overlook. Hyper-detailed, cinematic lighting, shot on Portra 400 film, 4K resolution. NO TEXT, NO WATERMARKS, NO LOGOS."
 
 Output ONLY a JSON object with two keys: 'promptsWithText' (an array of 9 strings) and 'promptsForPhotorealism' (an array of 6 strings).
