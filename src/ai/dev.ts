@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/generate-ai-poster-prompts.ts';
+import '@/ai/flows/generate-ai-captions-hashtags.ts';
+import '@/ai/flows/generate-posters.ts';

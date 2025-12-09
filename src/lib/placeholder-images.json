@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "dashboard-1",
+      "description": "A vibrant travel poster for a trip to Italy.",
+      "imageUrl": "https://images.unsplash.com/photo-1614591184338-bd97fac10e22?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxpdGFseSUyMGNvYXN0fGVufDB8fHx8MTc2NTMwMTEwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "italy coast"
+    },
+    {
+      "id": "dashboard-2",
+      "description": "A serene poster for a Japanese getaway.",
+      "imageUrl": "https://images.unsplash.com/photo-1558870832-c8db4b5b47d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxqYXBhbiUyMHRlbXBsZXxlbnwwfHx8fDE3NjUyNjE4MzF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "japan temple"
+    },
+    {
+      "id": "dashboard-3",
+      "description": "An adventurous poster for exploring Peru.",
+      "imageUrl": "https://images.unsplash.com/photo-1578314835584-2e16aae87166?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVydSUyMG1vdW50YWluc3xlbnwwfHx8fDE3NjUyNjE4MzF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "peru mountains"
+    },
+    {
+      "id": "dashboard-4",
+      "description": "A luxury travel poster for the Maldives.",
+      "imageUrl": "https://images.unsplash.com/photo-1639994281271-fc676dd25c93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxtYWxkaXZlcyUyMGJlYWNofGVufDB8fHx8MTc2NTI2MzYxNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "maldives beach"
+    }
+  ]
 }
