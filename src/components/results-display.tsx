@@ -2,13 +2,14 @@
 'use client';
 
 import Image from 'next/image';
-import type { GeneratedContent, CombinedResult } from '@/lib/definitions';
+import type { GeneratedContent } from '@/lib/definitions';
 import { Button } from './ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive, Image as ImageIcon, VenetianMask } from 'lucide-react';
+import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive, VenetianMask } from 'lucide-react';
 import { useState } from 'react';
+import JSZip from 'jszip';
 import {
   Accordion,
   AccordionContent,
@@ -140,7 +141,7 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
                                 </div>
                             </CardContent>
                             <CardFooter>
-                                <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('image', index))}>
+                                <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('package-image', index))}>
                                     <Download className="mr-2 h-4 w-4" /> Download
                                 </Button>
                             </CardFooter>
@@ -195,29 +196,54 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
 }
 
 export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
-  const downloadAllImagesForCampaign = (result: GeneratedContent) => {
-    const images = [...(result.posterUrls || []), ...(result.photorealisticImageUrls || [])];
-    images.forEach((url, index) => {
-        const type = index < (result.posterUrls?.length || 0) ? 'poster' : 'image';
-        const num = index < (result.posterUrls?.length || 0) ? index : index - (result.posterUrls?.length || 0);
-        const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
-        const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
-        const filename = `${country}-${dest}-${type}-${num + 1}.png`;
-        
-        // This re-uses the download function but we need to instantiate it or pass it down.
-        // For simplicity, we just call the logic again.
-         fetch(url).then(res => res.blob()).then(blob => {
-             const blobUrl = window.URL.createObjectURL(blob);
-             const a = document.createElement('a');
-             a.href = blobUrl;
-             a.download = filename;
-             document.body.appendChild(a);
-             a.click();
-             window.URL.revokeObjectURL(blobUrl);
-             a.remove();
-         });
+  const { toast } = useToast();
+
+  const downloadAllImagesForCampaign = async (result: GeneratedContent) => {
+    const zip = new JSZip();
+    const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
+    const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
+
+    const imagePromises: Promise<void>[] = [];
+
+    // Add posters to zip
+    result.posterUrls?.forEach((url, index) => {
+      const filename = `${country}-${dest}-poster-${index + 1}.png`;
+      const promise = fetch(url).then(res => res.blob()).then(blob => {
+        zip.file(filename, blob);
+      });
+      imagePromises.push(promise);
     });
+
+    // Add photorealistic images to zip
+    result.photorealisticImageUrls?.forEach((url, index) => {
+      const filename = `${country}-${dest}-package-${index + 1}.png`;
+      const promise = fetch(url).then(res => res.blob()).then(blob => {
+        zip.file(filename, blob);
+      });
+      imagePromises.push(promise);
+    });
+
+    try {
+      await Promise.all(imagePromises);
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipUrl = window.URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = zipUrl;
+      a.download = `${country}-${dest}-campaign.zip`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(zipUrl);
+      a.remove();
+    } catch (error) {
+       console.error("Zip creation failed", error);
+       toast({
+         variant: "destructive",
+         title: "Download failed",
+         description: "Could not create the zip file.",
+       });
+    }
   };
+
 
   return (
     <div className="space-y-8">
