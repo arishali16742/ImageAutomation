@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -31,10 +32,6 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {},
-  allowedDomains: [
-    '*.cloudworkstations.dev',
-    '*.firebase.studio',
-  ],
 };
 
 export default nextConfig;
