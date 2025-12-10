@@ -18,10 +18,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Wand2, LoaderCircle } from 'lucide-react';
+import { Wand2, LoaderCircle, ChevronDown } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Checkbox } from './ui/checkbox';
 import { Separator } from './ui/separator';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 type PackageFormProps = {
     onFormSubmit: (data: PackageDetails) => Promise<void>;
@@ -29,6 +31,9 @@ type PackageFormProps = {
 };
 
 export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
+  const [bulkText, setBulkText] = useState('');
+  const { toast } = useToast();
+
   const form = useForm<PackageDetails>({
     resolver: zodResolver(packageDetailsSchema),
     defaultValues: {
@@ -46,6 +51,31 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       geminiApiKey: '',
     },
   });
+  
+  const handleFetchAndFill = () => {
+    const values = bulkText.split('|').map(v => v.trim());
+    const fieldMapping = ['country', 'price', 'destinations', 'attractions', 'activities'];
+
+    if (values.length !== fieldMapping.length) {
+      toast({
+        variant: 'destructive',
+        title: 'Parsing Error',
+        description: `Expected ${fieldMapping.length} fields but found ${values.length}. Please check your input string.`,
+      });
+      return;
+    }
+
+    form.setValue('country', values[0]);
+    form.setValue('price', values[1]);
+    form.setValue('destinations', values[2].split(';').join('\n'));
+    form.setValue('attractions', values[3].split(';').join('\n'));
+    form.setValue('activities', values[4].split(';').join('\n'));
+
+     toast({
+        title: 'Form Populated',
+        description: 'The package details have been filled into the form below.',
+      });
+  };
 
   const useAdvanced = form.watch('useAdvancedProvider');
 
@@ -60,6 +90,19 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-8">
+
+            <div className="space-y-2">
+                <FormLabel>Bulk Package Input</FormLabel>
+                <Textarea
+                    placeholder="Paste your pipe-separated package details here..."
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    rows={5}
+                />
+                <Button type="button" onClick={handleFetchAndFill}><ChevronDown className="mr-2" /> Fetch & Fill Form</Button>
+            </div>
+
+
             <div className="grid md:grid-cols-2 gap-6">
                 <FormField
                 control={form.control}
