@@ -30,11 +30,14 @@ export async function generatePromptsAction(
   }
 
   try {
-    const { country, destinations, price, activities, highlights, attractions } = pkg;
+    const { country, destinations, price, original_price, discount, duration, activities, highlights, attractions } = pkg;
     
     const commonInput = {
       country,
       price,
+      original_price,
+      discount,
+      duration,
       destinations: splitByLines(destinations),
       activities: splitByLines(activities),
       highlights: highlights ? splitByLines(highlights) : undefined,

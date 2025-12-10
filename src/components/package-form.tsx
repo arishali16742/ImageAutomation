@@ -41,6 +41,9 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       destinations: '',
       attractions: '',
       price: '',
+      original_price: '',
+      discount: '',
+      duration: '',
       activities: '',
       highlights: '',
       generatePosters: true,
@@ -54,7 +57,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
   
   const handleFetchAndFill = () => {
     const values = bulkText.split('|').map(v => v.trim());
-    const fieldMapping = ['country', 'price', 'destinations', 'attractions', 'activities'];
+    const fieldMapping = ['country', 'price', 'original_price', 'discount', 'duration', 'destinations', 'attractions', 'activities'];
 
     if (values.length !== fieldMapping.length) {
       toast({
@@ -67,9 +70,20 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
 
     form.setValue('country', values[0]);
     form.setValue('price', values[1]);
-    form.setValue('destinations', values[2].split(';').join('\n'));
-    form.setValue('attractions', values[3].split(';').join('\n'));
-    form.setValue('activities', values[4].split(';').join('\n'));
+    form.setValue('original_price', values[2]);
+    
+    // Convert discount from decimal to percentage string
+    const discountValue = parseFloat(values[3]);
+    if (!isNaN(discountValue)) {
+        form.setValue('discount', `${Math.round(discountValue * 100)}%`);
+    } else {
+        form.setValue('discount', values[3]);
+    }
+    
+    form.setValue('duration', values[4]);
+    form.setValue('destinations', values[5].split(';').join('\n'));
+    form.setValue('attractions', values[6].split(';').join('\n'));
+    form.setValue('activities', values[7].split(';').join('\n'));
 
      toast({
         title: 'Form Populated',
@@ -119,12 +133,53 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                 />
                 <FormField
                 control={form.control}
+                name="duration"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Duration</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., 7 Days / 6 Nights" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+                 <FormField
+                control={form.control}
+                name="original_price"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Original Price (INR)</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., 216920" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
                 name="price"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Price (INR)</FormLabel>
+                    <FormLabel>Discounted Price (INR)</FormLabel>
                     <FormControl>
                         <Input placeholder="e.g., 187000" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="discount"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Discount</FormLabel>
+                    <FormControl>
+                        <Input placeholder="e.g., 15%" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>

@@ -17,7 +17,10 @@ import {z} from 'genkit';
 const GenerateAiPosterPromptsInputSchema = z.object({
   country: z.string().describe('The country the travel package is for.'),
   destinations: z.array(z.string()).describe('List of destinations covered in the package.'),
-  price: z.string().describe('The price of the travel package in INR.'),
+  price: z.string().describe('The discounted price of the travel package in INR.'),
+  original_price: z.string().optional().describe('The original price of the travel package in INR.'),
+  discount: z.string().optional().describe('The discount percentage.'),
+  duration: z.string().optional().describe('The duration of the package.'),
   activities: z.array(z.string()).describe('List of activities included in the package.'),
   highlights: z.array(z.string()).optional().describe('Optional special highlights of the package.'),
   attractions: z.array(z.string()).optional().describe('Optional list of attractions.'),
@@ -48,11 +51,16 @@ Package Details:
 Country: {{{country}}}
 Destinations: {{#each destinations}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Attractions: {{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}Not specified{{/if}}
-Price: {{{price}}}
+Discounted Price: {{{price}}}
+Original Price: {{#if original_price}}{{{original_price}}}{{else}}Not specified{{/if}}
+Discount: {{#if discount}}{{{discount}}}{{else}}Not specified{{/if}}
+Duration: {{#if duration}}{{{duration}}}{{else}}Not specified{{/if}}
 Activities: {{#each activities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Highlights: {{#if highlights}}{{#each highlights}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
 
 First, generate a set of 9 creative and diverse poster prompts that include text. The prompts should follow different themes (Modern, Adventure, Luxury, Discount, Tropical, Group, Nightlife, Romantic). Each prompt must describe a complete travel poster design, including a hero image, typography, color palette, and specific text elements. The placeholders for "Agency Contact Info" should be filled with "Visit: PassportAdventures, Contact: 9910565588".
+
+**CRITICAL PRICING INSTRUCTION:** When generating prompts that include pricing, create a visual hierarchy. The 'original_price' should be rendered in a slightly smaller font with a visible **red strikethrough**. The 'price' (the discounted price) should be larger and more prominent. The 'discount' percentage should also be clearly visible, perhaps in a badge or starburst.
 
 Here is an example of a single, well-structured prompt for a travel package to Italy. Use this as a guide for the structure and detail for each of the 9 prompts you generate for the user's package details:
 
@@ -64,7 +72,11 @@ Design Style: Modern travel agency poster style with bold typography and bright 
 Poster Content:
 - Title: '{{{country}}} Cultural Immersion'
 - Subheading: '{{#each destinations}}{{{this}}}{{#unless @last}} - {{/unless}}{{/each}}'
-- Price: 'Starts from ₹{{{price}}}' (This must be formatted correctly)
+- Duration: '{{{duration}}}'
+- Price Block: 
+    - Original Price (with red strikethrough): '₹{{{original_price}}}'
+    - Discounted Price (larger font): 'Now Only ₹{{{price}}}!'
+    - Discount Badge: 'SAVE {{{discount}}}'
 - Attractions section: '{{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}} | {{/unless}}{{/each}}{{else}}Explore top sights{{/if}}'
 - Call to Action: 'Book Your Tickets Now!'
 - Agency Contact Info: 'Visit: PassportAdventures, Contact: 9910565588'
