@@ -89,9 +89,8 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
   };
   
   const getFileName = (baseName: string, index: number) => {
-      const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
-      const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
-      return `${country}-${dest}-${baseName}-${index + 1}.png`;
+      const country = result.country.replace(/[^a-zA-Z0-9]/g, '_');
+      return `${country}_${baseName}_${index + 1}.png`;
   }
 
   return (
@@ -125,7 +124,7 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
                             </CardContent>
                             <CardFooter className="flex-col items-start gap-4">
                                 <div className="flex gap-2">
-                                    <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('poster', index))}>
+                                    <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('Poster', index))}>
                                         <Download className="mr-2 h-4 w-4" /> Download
                                     </Button>
                                     <Button size="sm" variant="outline" onClick={() => handleMoveToSheet(result.captions[index], [...result.instagramHashtags, ...result.facebookHashtags])}>
@@ -156,7 +155,7 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
                                 </div>
                             </CardContent>
                             <CardFooter>
-                                <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('package-image', index))}>
+                                <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('Image', index))}>
                                     <Download className="mr-2 h-4 w-4" /> Download
                                 </Button>
                             </CardFooter>
@@ -215,14 +214,13 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
 
   const downloadAllImagesForCampaign = async (result: GeneratedContent) => {
     const zip = new JSZip();
-    const country = result.country.replace(/[^a-zA-Z0-9]/g, '');
-    const dest = result.destinations[0]?.replace(/[^a-zA-Z0-9]/g, '') || 'dest';
+    const country = result.country.replace(/[^a-zA-Z0-9]/g, '_');
 
     const imagePromises: Promise<void>[] = [];
 
     // Add posters to zip
     result.posterUrls?.forEach((url, index) => {
-      const filename = `${country}-${dest}-poster-${index + 1}.png`;
+      const filename = `${country}_Poster_${index + 1}.png`;
       const promise = fetch(url).then(res => res.blob()).then(blob => {
         zip.file(filename, blob);
       });
@@ -231,7 +229,7 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
 
     // Add photorealistic images to zip
     result.photorealisticImageUrls?.forEach((url, index) => {
-      const filename = `${country}-${dest}-package-${index + 1}.png`;
+      const filename = `${country}_Image_${index + 1}.png`;
       const promise = fetch(url).then(res => res.blob()).then(blob => {
         zip.file(filename, blob);
       });
@@ -244,7 +242,7 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
       const zipUrl = window.URL.createObjectURL(zipBlob);
       const a = document.createElement('a');
       a.href = zipUrl;
-      a.download = `${country}-${dest}-campaign.zip`;
+      a.download = `${country}_campaign.zip`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(zipUrl);
@@ -257,6 +255,26 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
          description: "Could not create the zip file.",
        });
     }
+  };
+
+  const handleCopyAllCaptions = (result: GeneratedContent) => {
+    const captionsText = result.captions
+      .map((caption, index) => `Poster ${index + 1}\t${caption}`)
+      .join('\n');
+
+    navigator.clipboard.writeText(captionsText).then(() => {
+      toast({
+        title: 'Captions Copied!',
+        description: 'All poster captions have been copied to your clipboard.',
+      });
+    }).catch(err => {
+      console.error('Failed to copy captions: ', err);
+      toast({
+        variant: 'destructive',
+        title: 'Copy Failed',
+        description: 'Could not copy captions to the clipboard.',
+      });
+    });
   };
 
 
@@ -282,10 +300,14 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
                 </div>
             </AccordionTrigger>
             <AccordionContent className='p-2'>
-              <div className='flex justify-end mb-4'>
+              <div className='flex justify-end gap-2 mb-4'>
                  <Button onClick={() => downloadAllImagesForCampaign(result)}>
                     <FileArchive className="mr-2 h-4 w-4" />
-                    Download All Images for this Campaign
+                    Download All Images
+                </Button>
+                <Button variant="outline" onClick={() => handleCopyAllCaptions(result)}>
+                    <Copy className="mr-2 h-4 w-4" />
+                    Copy All Captions
                 </Button>
               </div>
               <CampaignResult result={result} campaignIndex={index} />
