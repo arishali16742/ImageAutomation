@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { LoaderCircle, Wand2, Sparkles, ArrowLeft, ServerCrash, FileArchive, Download, ChevronDown } from 'lucide-react';
+import { LoaderCircle, Wand2, Sparkles, ArrowLeft, ServerCrash, FileArchive, Download, ChevronDown, Upload, AtSign } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
@@ -278,13 +278,24 @@ function StoryResultsDisplay({ results, onBack }: { results: GeneratedStoryConte
                     {results.imageUrls.map((url, index) => (
                         <Card key={index} className="flex flex-col">
                              <CardContent className="p-4 space-y-4 flex-grow">
-                                <div className="aspect-square relative w-full rounded-md overflow-hidden bg-muted">
+                                <div className="aspect-[9/16] relative w-full rounded-md overflow-hidden bg-muted">
                                     <Image src={url} alt={`Generated story image ${index + 1}`} fill className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
                                 </div>
                             </CardContent>
-                            <CardFooter>
-                                <Button size="sm" onClick={() => window.open(url, '_blank')}>
+                            <CardFooter className="flex-col items-start gap-2">
+                                <Button size="sm" onClick={() => window.open(url, '_blank')} className="w-full">
                                     <Download className="mr-2 h-4 w-4" /> Download
+                                </Button>
+                                <div className="flex w-full gap-2">
+                                    <Button variant="secondary" size="sm" className="w-full">
+                                        <Upload className="mr-2 h-4 w-4" /> Logo
+                                    </Button>
+                                    <Button variant="secondary" size="sm" className="w-full">
+                                        <AtSign className="mr-2 h-4 w-4" /> Insta ID
+                                    </Button>
+                                </div>
+                                <Button variant="default" size="sm" className="w-full bg-green-600 hover:bg-green-700">
+                                    Publish
                                 </Button>
                             </CardFooter>
                         </Card>
@@ -379,5 +390,3 @@ export default function StoryPage() {
 
   return <main className="p-4 sm:p-6 lg:p-8">{renderContent()}</main>;
 }
-
-    
