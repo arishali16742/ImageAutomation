@@ -4,14 +4,14 @@
 import { useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { storyPackageDetailsSchema, type StoryPackageDetails, type GeneratedStoryPrompts, type StoryGenerationState } from '@/lib/definitions';
+import { storyPackageDetailsSchema, type StoryPackageDetails, type GeneratedStoryPrompts, type StoryGenerationState, GeneratedStoryContent } from '@/lib/definitions';
 import { generateStoryPromptsAction, generateStoryImagesAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { LoaderCircle, Wand2, Sparkles, ArrowLeft, ServerCrash, FileArchive, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
