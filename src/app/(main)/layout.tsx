@@ -1,6 +1,7 @@
 'use client';
 
 import { Logo } from '@/components/logo';
+import { ThemeToggle } from '@/components/theme-toggle';
 import {
   SidebarProvider,
   Sidebar,
@@ -100,7 +101,7 @@ export default function MainLayout({
           <SidebarTrigger className="md:hidden">
             <PanelLeft />
           </SidebarTrigger>
-          {/* Add user menu or other header items here */}
+          <ThemeToggle />
         </header>
         {children}
       </SidebarInset>
