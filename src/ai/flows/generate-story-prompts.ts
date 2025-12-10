@@ -56,7 +56,7 @@ The story must have a clear narrative arc:
 Create a prompt for a captivating, visually stunning cover image. It must include the main package title and a catchy tagline. The image should be an iconic, photorealistic shot of the destination country. The prompt must specify a text overlay with the following details:
 - Main Title: The package title.
 - Country Name.
-- Activities Count: "Over {{activities.split(';').length}} activities included!"
+- Activities Count: "Many activities included!"
 - Attractions List: A formatted list of the main attractions.
 - Footer Section:
   - Row 1: Icons for Flight, Hotel, and Activities, followed by the text "Price starting from INR {{{price_without_flights}}}".
