@@ -1,4 +1,5 @@
 
+
 import { z } from 'zod';
 import type { GenerateAICaptionsAndHashtagsOutput } from '@/ai/flows/generate-ai-captions-hashtags';
 import { GenerateAiPosterPromptsOutput } from '@/ai/flows/generate-ai-poster-prompts';
@@ -22,7 +23,6 @@ export const packageDetailsSchema = z.object({
       if (data.useAdvancedProvider) {
         return !!data.googleCloudAccessToken && !!data.googleCloudProjectId;
       }
-      // If not using advanced provider, Gemini API key is optional if it's in .env
       return true;
     },
     {
@@ -32,7 +32,7 @@ export const packageDetailsSchema = z.object({
   )
   .refine(data => data.generatePosters || data.generatePhotorealistic, {
       message: "You must select at least one type of content to generate.",
-      path: ["generatePosters"] // Or just use a general error message
+      path: ["generatePosters"]
   });
 
 export const storyPackageDetailsSchema = z.object({
@@ -103,3 +103,5 @@ export type StoryGenerationState = {
   data: GeneratedStoryContent | null;
   error: string | null;
 };
+
+    

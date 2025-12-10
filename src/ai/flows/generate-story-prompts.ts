@@ -5,12 +5,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-const ItineraryDaySchema = z.object({
-  title: z.string().optional(),
-  activities: z.string().optional(),
-});
+import { z } from 'zod';
 
 const StoryPackageDetailsSchema = z.object({
   country: z.string(),
@@ -45,19 +40,6 @@ const GenerateStoryPromptsOutputSchema = z.object({
 
 export type GenerateStoryPromptsOutput = z.infer<typeof GenerateStoryPromptsOutputSchema>;
 
-function constructItinerary(input: StoryPackageDetailsInput) {
-    let itinerary = '';
-    for (let i = 1; i <= 7; i++) {
-        const dayTitle = input[`day_${i}_title` as keyof typeof input];
-        const dayActivities = input[`day_${i}_activities` as keyof typeof input];
-        if (dayTitle && dayActivities) {
-            itinerary += `Day ${i}: ${dayTitle} - Activities: ${dayActivities}\\n`;
-        }
-    }
-    return itinerary;
-}
-
-
 export async function generateStoryPrompts(input: StoryPackageDetailsInput): Promise<GenerateStoryPromptsOutput> {
   return generateStoryPromptsFlow(input);
 }
@@ -69,23 +51,37 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert travel content creator. Your task is to generate a series of image prompts for a social media story based on the provided travel itinerary. The number of images depends on the trip duration: 5 images for a 3-day trip, 7 for a 5-day trip, and 9 for a 7-day trip.
 
 The story must have a clear narrative arc:
-1.  **The Hook (First Image):** This should be a captivating cover image. It must include the main package title and a catchy tagline. The image should be a stunning, iconic shot of the destination country.
-2.  **The Itinerary (Intermediate Images):** Each of these images should represent a specific day or a key activity from the itinerary. The image must have a text overlay with the Day number, a title for the day, and a short, engaging description of the activities. The visual should be a photorealistic depiction of one of the key activities or locations for that day.
-3.  **The Call to Action (Last Image):** This final image is for closing the sale. It should summarize the key highlights, list the price (with and without flights), mention included activities, and have a clear call to action with contact information.
 
-**IMAGE STYLE:** All images must be photorealistic, vibrant, and cinematic. The aspect ratio must be 9:16 for a vertical story format. The text overlay should be stylish, legible, and well-placed, not obscuring the main subject of the image.
+**1. The Hook (First Image Prompt):**
+Create a prompt for a captivating, visually stunning cover image. It must include the main package title and a catchy tagline. The image should be an iconic, photorealistic shot of the destination country. The prompt must specify a text overlay with the following details:
+- Main Title: The package title.
+- Country Name.
+- Activities Count: "Over {{activities.split(';').length}} activities included!"
+- Attractions List: A formatted list of the main attractions.
+- Footer Section:
+  - Row 1: Icons for Flight, Hotel, and Activities, followed by the text "Price starting from INR {{{price_without_flights}}}".
+  - Row 2: "Company Name: Passport Adventures | Contact: 9910565588"
 
-**CONTACT INFO FOR LAST IMAGE:**
-- Visit: PassportAdventures
-- Contact: 9910565588
+**2. The Itinerary (Intermediate Image Prompts):**
+Generate prompts for each day of the itinerary (adjusting for the total duration). Each prompt should describe a photorealistic image representing a key activity or location for that day. The image must have a stylish text overlay with the Day number, a title for the day, and a short, engaging description of the day's activities.
+
+**3. The Call to Action (Last Image Prompt):**
+Create a prompt for a final, poster-like image to close the sale. This image should be romantic, attractive, and have a strong hook. It should summarize the key highlights of the trip. The prompt must specify a text overlay with the following details:
+- Main Title: An exciting call to action like "Your Dream Escape Awaits!"
+- Key Highlights: A brief list of 3-4 top highlights from the trip.
+- Footer Section:
+  - Row 1: Icons for Flight, Hotel, and Activities, followed by the text "Book now from INR {{{price_without_flights}}}".
+  - Row 2: "Company Name: Passport Adventures | Contact: 9910565588"
+
+**IMAGE STYLE FOR ALL PROMPTS:** All images must be photorealistic, vibrant, and cinematic. The aspect ratio must be 9:16 for a vertical story format. The text overlay should be stylish, legible, and well-placed, not obscuring the main subject of the image.
 
 **PACKAGE DETAILS PROVIDED:**
 - Duration: {{{duration}}} days
 - Country: {{{country}}}
 - Package Title: {{{package_title}}}
 - Destinations: {{{destinations}}}
-- Price With Flights: {{{price_with_flights}}}
-- Price Without Flights: {{{price_without_flights}}}
+- Price With Flights: INR {{{price_with_flights}}}
+- Price Without Flights: INR {{{price_without_flights}}}
 - Key Attractions: {{{attractions}}}
 - General Activities: {{{activities}}}
 - Daily Itinerary:
@@ -113,3 +109,5 @@ const generateStoryPromptsFlow = ai.defineFlow(
     return output!;
   }
 );
+
+    

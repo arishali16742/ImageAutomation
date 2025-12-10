@@ -12,46 +12,78 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { LoaderCircle, Wand2, Sparkles, ArrowLeft, ServerCrash, FileArchive, Download } from 'lucide-react';
+import { LoaderCircle, Wand2, Sparkles, ArrowLeft, ServerCrash, FileArchive, Download, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
 import JSZip from 'jszip';
 
+const fieldMapping = [
+  'country', 'package_title', 'destinations', 'price_with_flights',
+  'price_without_flights', 'attractions', 'activities', 'day_1_title',
+  'day_1_activities', 'day_2_title', 'day_2_activities', 'day_3_title',
+  'day_3_activities', 'day_4_title', 'day_4_activities', 'day_5_title',
+  'day_5_activities', 'day_6_title', 'day_6_activities', 'day_7_title',
+  'day_7_activities'
+] as const;
+
 function StoryForm({ onFormSubmit, isSubmitting }: { onFormSubmit: (data: StoryPackageDetails) => Promise<void>; isSubmitting: boolean }) {
+  const [bulkText, setBulkText] = useState('');
+  const { toast } = useToast();
+
   const form = useForm<StoryPackageDetails>({
     resolver: zodResolver(storyPackageDetailsSchema),
     defaultValues: {
-      country: "Italy",
-      package_title: "Positano Explorer: Cultural Escape",
-      destinations: "Ravello;Amalfi;Positano",
-      price_with_flights: "187000",
-      price_without_flights: "118000",
-      attractions: "Villa Rufolo;Amalfi Coast;Capri;Path of the Gods;Duomo di Amalfi",
-      activities: "Visit Villa Rufolo;Explore Amalfi Coast;Boat Trip to Capri;Path of the Gods Hike;Visit Duomo di Amalfi;Cooking Class in Positano;Shopping in Positano",
-      day_1_title: "Arrival in Ravello & Exploration",
-      day_1_activities: "Arrival & Check-in: Check into Gelsomino Rooms Ravello;Explore Ravello's Piazza Duomo (1-2 hours): Wander through the heart of Ravello and admire the Duomo's architecture;Visit Villa Rufolo (2-3 hours): Explore the gardens and enjoy panoramic views",
-      day_2_title: "Gardens and Culinary Delights",
-      day_2_activities: "Visit Villa Cimbrone (2-3 hours): Discover the Infinity Terrace with stunning coastal views;Cooking Class (3-4 hours): Learn to prepare local dishes;Relax at the hotel (remainder of day): Enjoy the hotel amenities",
-      day_3_title: "Journey to Amalfi",
-      day_3_activities: "Bus to Amalfi;Explore Amalfi Coast (Full day): Discover the picturesque towns and coastal scenery;Visit Duomo di Amalfi (2-3 hours): Explore the historical cathedral and its stunning architecture",
-      day_4_title: "Coastal Exploration by Sea",
-      day_4_activities: "Amalfi Coast Boat Tour (3-4 hours): Enjoy a boat trip along the coast;Visit the Emerald Grotto (1-2 hours): Explore the sea cave;Relax on the beach (2-3 hours): Unwind by the sea",
-      day_5_title: "Arrival in Positano",
-      day_5_activities: "Bus to Positano;Explore Positano's Spiaggia Grande (2-3 hours): Relax on the iconic beach;Shopping in Positano (3-4 hours): Browse the boutiques and artisan shops",
-      day_6_title: "Hiking Adventure",
-      day_6_activities: "Path of the Gods Hike (4-5 hours): Hike the scenic trail with breathtaking views;Relax and enjoy Positano (Remainder of day): Unwind and soak in the atmosphere",
-      day_7_title: "Departure",
-      day_7_activities: "Departure: Enjoy a final breakfast;Check out of hotel;Airport Transfer",
+      country: "",
+      package_title: "",
+      destinations: "",
+      price_with_flights: "",
+      price_without_flights: "",
+      attractions: "",
+      activities: "",
+      day_1_title: "",
+      day_1_activities: "",
+      day_2_title: "",
+      day_2_activities: "",
+      day_3_title: "",
+      day_3_activities: "",
+      day_4_title: "",
+      day_4_activities: "",
+      day_5_title: "",
+      day_5_activities: "",
+      day_6_title: "",
+      day_6_activities: "",
+      day_7_title: "",
+      day_7_activities: "",
       duration: '7',
     },
   });
 
-  // Since we have a fixed number of days in the form now (7), we'll create an array for easier mapping.
+  const handleFetchAndFill = () => {
+    const values = bulkText.split('|').map(v => v.trim());
+    if (values.length !== fieldMapping.length) {
+      toast({
+        variant: 'destructive',
+        title: 'Parsing Error',
+        description: `Expected ${fieldMapping.length} fields but found ${values.length}. Please check your input string.`,
+      });
+      return;
+    }
+    fieldMapping.forEach((fieldName, index) => {
+      form.setValue(fieldName, values[index]);
+    });
+     toast({
+        title: 'Form Populated',
+        description: 'The itinerary details have been filled into the form below.',
+      });
+  };
+
   const dayFields = [...Array(7)].map((_, i) => ({
     titleName: `day_${i + 1}_title` as const,
     activitiesName: `day_${i + 1}_activities` as const,
   }));
+  
+  const selectedDuration = parseInt(form.watch('duration'), 10);
 
   return (
     <Card className="max-w-4xl mx-auto">
@@ -64,6 +96,18 @@ function StoryForm({ onFormSubmit, isSubmitting }: { onFormSubmit: (data: StoryP
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onFormSubmit)} className="space-y-8">
+            
+            <div className="space-y-2">
+                <FormLabel>Bulk Itinerary Input</FormLabel>
+                <Textarea
+                    placeholder="Paste your pipe-separated itinerary here..."
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    rows={5}
+                />
+                <Button type="button" onClick={handleFetchAndFill}><ChevronDown className="mr-2" /> Fetch & Fill Form</Button>
+            </div>
+
             <div className="grid md:grid-cols-2 gap-6">
               <FormField name="country" control={form.control} render={({ field }) => (
                 <FormItem><FormLabel>Country</FormLabel><FormControl><Input placeholder="e.g., Italy" {...field} /></FormControl><FormMessage /></FormItem>
@@ -75,10 +119,10 @@ function StoryForm({ onFormSubmit, isSubmitting }: { onFormSubmit: (data: StoryP
 
              <div className="grid md:grid-cols-2 gap-6">
                 <FormField name="price_with_flights" control={form.control} render={({ field }) => (
-                    <FormItem><FormLabel>Price with Flights</FormLabel><FormControl><Input placeholder="e.g., 187000" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Price with Flights (INR)</FormLabel><FormControl><Input placeholder="e.g., 187000" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField name="price_without_flights" control={form.control} render={({ field }) => (
-                    <FormItem><FormLabel>Price without Flights</FormLabel><FormControl><Input placeholder="e.g., 118000" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Price without Flights (INR)</FormLabel><FormControl><Input placeholder="e.g., 118000" {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
             </div>
 
@@ -92,10 +136,29 @@ function StoryForm({ onFormSubmit, isSubmitting }: { onFormSubmit: (data: StoryP
                 <FormItem><FormLabel>Activities (semicolon-separated)</FormLabel><FormControl><Textarea placeholder="e.g., Visit Villa Rufolo;Explore Amalfi Coast" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
 
+            <FormField name="duration" control={form.control} render={({ field }) => (
+              <FormItem className="space-y-3"><FormLabel>Select Story Duration</FormLabel>
+                <FormControl>
+                  <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl><RadioGroupItem value="3" /></FormControl><FormLabel className="font-normal">3 Days (Generates 5 Images)</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl><RadioGroupItem value="5" /></FormControl><FormLabel className="font-normal">5 Days (Generates 7 Images)</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormControl><RadioGroupItem value="7" /></FormControl><FormLabel className="font-normal">7 Days (Generates 9 Images)</FormLabel>
+                    </FormItem>
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
+
             <div className="space-y-6">
                 <h3 className="text-lg font-medium font-headline">Daily Itinerary</h3>
                 {dayFields.map((day, index) => (
-                    <div key={index} className="space-y-4 p-4 border rounded-lg">
+                    <div key={index} className={`space-y-4 p-4 border rounded-lg ${index < selectedDuration ? 'block' : 'hidden'}`}>
                         <FormField
                             name={day.titleName}
                             control={form.control}
@@ -121,25 +184,6 @@ function StoryForm({ onFormSubmit, isSubmitting }: { onFormSubmit: (data: StoryP
                     </div>
                 ))}
             </div>
-
-            <FormField name="duration" control={form.control} render={({ field }) => (
-              <FormItem className="space-y-3"><FormLabel>Select Story Duration</FormLabel>
-                <FormControl>
-                  <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl><RadioGroupItem value="3" /></FormControl><FormLabel className="font-normal">3 Days (Generates 5 Images)</FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl><RadioGroupItem value="5" /></FormControl><FormLabel className="font-normal">5 Days (Generates 7 Images)</FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
-                      <FormControl><RadioGroupItem value="7" /></FormControl><FormLabel className="font-normal">7 Days (Generates 9 Images)</FormLabel>
-                    </FormItem>
-                  </RadioGroup>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
             
             <Button type="submit" disabled={isSubmitting} size="lg">
               {isSubmitting ? <><LoaderCircle className="animate-spin" /> Generating...</> : <><Wand2 /> Generate Prompts</>}
@@ -290,7 +334,7 @@ export default function StoryPage() {
   const renderContent = () => {
     switch (state.status) {
       case 'idle':
-        return <StoryForm onFormSubmit={handleFormSubmit} isSubmitting={false} />;
+        return <StoryForm onFormSubmit={handleFormSubmit} isSubmitting={state.status === 'prompts-loading'} />;
       case 'prompts-loading':
         return <div className='flex flex-col items-center justify-center min-h-[60vh] text-center'>
             <LoaderCircle className="h-12 w-12 animate-spin text-primary mb-4" />
@@ -335,3 +379,5 @@ export default function StoryPage() {
 
   return <main className="p-4 sm:p-6 lg:p-8">{renderContent()}</main>;
 }
+
+    
