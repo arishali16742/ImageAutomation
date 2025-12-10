@@ -7,7 +7,7 @@ import { Button } from './ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive, VenetianMask } from 'lucide-react';
+import { Download, Copy, ClipboardCheck, ArrowLeft, FileArchive, VenetianMask, Sheet } from 'lucide-react';
 import { useState } from 'react';
 import JSZip from 'jszip';
 import {
@@ -48,6 +48,16 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
       });
     });
   };
+
+  const handleMoveToSheet = (caption: string, hashtags: string[]) => {
+    const sheetData = `Image URL (Placeholder)\tCaption\tHashtags\n\t${caption}\t${hashtags.join(' ')}`;
+    handleCopyToClipboard(sheetData, 'Sheet Data', `sheet-${caption}`);
+    console.log("Placeholder: Upload image to drive and get URL. Data copied to clipboard.");
+     toast({
+        title: 'Moved to Sheet (Partial)',
+        description: "Caption and hashtags copied. Drive upload not implemented.",
+      });
+  }
 
   const handleDownloadImage = async (imageUrl: string, filename: string) => {
     try {
@@ -118,11 +128,16 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
                                     <Button size="sm" onClick={() => handleDownloadImage(url, getFileName('poster', index))}>
                                         <Download className="mr-2 h-4 w-4" /> Download
                                     </Button>
-                                    <Button size="sm" variant="secondary" onClick={() => handleCopyToClipboard(result.captions[index], 'Caption', `caption-${campaignIndex}-${index}`)}>
-                                        {copiedStates[`caption-${campaignIndex}-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                                        Copy
+                                    <Button size="sm" variant="outline" onClick={() => handleMoveToSheet(result.captions[index], [...result.instagramHashtags, ...result.facebookHashtags])}>
+                                        <Sheet className="mr-2 h-4 w-4" /> Move to Sheet
                                     </Button>
                                 </div>
+                                 <div className="flex gap-2">
+                                     <Button size="sm" variant="secondary" onClick={() => handleCopyToClipboard(result.captions[index], 'Caption', `caption-${campaignIndex}-${index}`)}>
+                                        {copiedStates[`caption-${campaignIndex}-${index}`] ? <ClipboardCheck className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                                        Copy Caption
+                                    </Button>
+                                 </div>
                             </CardFooter>
                         </Card>
                     ))}
@@ -281,3 +296,5 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
     </div>
   );
 }
+
+    
