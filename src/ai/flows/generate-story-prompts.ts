@@ -56,10 +56,10 @@ The story must have a clear narrative arc:
 Create a prompt for a captivating, visually stunning cover image. It must include the main package title and a catchy tagline. The image should be an iconic, photorealistic shot of the destination country. The prompt must specify a text overlay with the following details:
 - Main Title: The package title.
 - Country Name.
-- Activities Count: "Many activities included!"
+- Activities: "Many activities included!"
 - Attractions List: A formatted list of the main attractions.
 - Footer Section:
-  - Row 1: Icons for Flight, Hotel, and Activities, followed by the text "Package with Flights from INR {{{price_with_flights}}} | Package without Flights from INR {{{price_without_flights}}}".
+  - Row 1: "Package with Flights from INR {{{price_with_flights}}} | Package without Flights from INR {{{price_without_flights}}}".
   - Row 2: "Passport Adventures | Contact: 9910565588"
 
 **2. The Itinerary (Intermediate Image Prompts):**
@@ -70,7 +70,7 @@ Create a prompt for a final, poster-like image to close the sale. This image sho
 - Main Title: An exciting call to action like "Your Dream Escape Awaits!"
 - Key Highlights: A brief list of 3-4 top highlights from the trip.
 - Footer Section:
-  - Row 1: Icons for Flight, Hotel, and Activities, followed by the text "Book with flights from INR {{{price_with_flights}}} or without flights from INR {{{price_without_flights}}}".
+  - Row 1: "Book with flights from INR {{{price_with_flights}}} or without flights from INR {{{price_without_flights}}}".
   - Row 2: "Passport Adventures | Contact: 9910565588"
 
 **IMAGE STYLE FOR ALL PROMPTS:** All images must be photorealistic, vibrant, and cinematic. The aspect ratio must be 9:16 for a vertical story format. The text overlay should be stylish, legible, and well-placed, not obscuring the main subject of the image.
