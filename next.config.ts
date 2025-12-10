@@ -30,16 +30,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  devIndicators: {
-    buildActivity: false,
-    appIsrStatus: false,
-  },
-  experimental: {
-    allowedDevOrigins: [
-      'https://*.cloudworkstations.dev',
-      'https://*.firebase.studio',
-    ],
-  },
+  experimental: {},
+  allowedDomains: [
+    '*.cloudworkstations.dev',
+    '*.firebase.studio',
+  ],
 };
 
 export default nextConfig;
