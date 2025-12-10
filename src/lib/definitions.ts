@@ -35,10 +35,41 @@ export const packageDetailsSchema = z.object({
       path: ["generatePosters"] // Or just use a general error message
   });
 
+export const storyPackageDetailsSchema = z.object({
+  country: z.string().min(1, 'Country is required'),
+  package_title: z.string().min(1, 'Package title is required'),
+  destinations: z.string().min(1, 'Destinations are required'),
+  price_with_flights: z.string().min(1, 'Price with flights is required'),
+  price_without_flights: z.string().min(1, 'Price without flights is required'),
+  attractions: z.string().optional(),
+  activities: z.string().optional(),
+  day_1_title: z.string().optional(),
+  day_1_activities: z.string().optional(),
+  day_2_title: z.string().optional(),
+  day_2_activities: z.string().optional(),
+  day_3_title: z.string().optional(),
+  day_3_activities: z.string().optional(),
+  day_4_title: z.string().optional(),
+  day_4_activities: z.string().optional(),
+  day_5_title: z.string().optional(),
+  day_5_activities: z.string().optional(),
+  day_6_title: z.string().optional(),
+  day_6_activities: z.string().optional(),
+  day_7_title: z.string().optional(),
+  day_7_activities: z.string().optional(),
+  duration: z.enum(['3', '5', '7']),
+});
+
+export type StoryPackageDetails = z.infer<typeof storyPackageDetailsSchema>;
+
 
 export type PackageDetails = z.infer<typeof packageDetailsSchema>;
 
 export type GeneratedPrompts = GenerateAiPosterPromptsOutput;
+
+export type GeneratedStoryPrompts = {
+  prompts: string[];
+};
 
 export type GeneratedContent = GenerateAICaptionsAndHashtagsOutput & {
   posterUrls: string[];
@@ -47,6 +78,12 @@ export type GeneratedContent = GenerateAICaptionsAndHashtagsOutput & {
   country: string;
   destinations: string[];
 };
+
+export type GeneratedStoryContent = {
+  imageUrls: string[];
+  country: string;
+};
+
 
 export type CombinedResult = {
   posterUrl: string;
@@ -57,5 +94,12 @@ export type CombinedResult = {
 export type GenerationState = {
   status: 'idle' | 'prompts-loading' | 'prompts-success' | 'images-loading' | 'images-success' | 'error';
   data: GeneratedContent[] | null;
+  error: string | null;
+};
+
+export type StoryGenerationState = {
+  status: 'idle' | 'prompts-loading' | 'prompts-success' | 'images-loading' | 'images-success' | 'error';
+  prompts: GeneratedStoryPrompts | null;
+  data: GeneratedStoryContent | null;
   error: string | null;
 };

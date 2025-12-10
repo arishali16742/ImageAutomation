@@ -7,9 +7,11 @@ import {
 } from '@/ai/flows/generate-ai-captions-hashtags';
 import { generatePosters } from '@/ai/flows/generate-posters';
 import { generatePhotorealisticImages } from '@/ai/flows/generate-photorealistic-images';
-import type { GeneratedContent, GeneratedPrompts, PackageDetails } from '@/lib/definitions';
-import { packageDetailsSchema } from '@/lib/definitions';
+import type { GeneratedContent, GeneratedPrompts, PackageDetails, StoryPackageDetails, GeneratedStoryPrompts, GeneratedStoryContent } from '@/lib/definitions';
+import { packageDetailsSchema, storyPackageDetailsSchema } from '@/lib/definitions';
 import { generateAiPosterPrompts } from '@/ai/flows/generate-ai-poster-prompts';
+import { generateStoryPrompts } from '@/ai/flows/generate-story-prompts';
+import { generateStoryImages } from '@/ai/flows/generate-story-images';
 
 function splitByLines(input: string): string[] {
   return input.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -157,5 +159,34 @@ export async function generateImagesAndCaptionsAction(
       error:
         error instanceof Error ? error.message : 'An unknown error occurred.',
     };
+  }
+}
+
+export async function generateStoryPromptsAction(
+  details: StoryPackageDetails
+): Promise<{ success: boolean; data?: GeneratedStoryPrompts; error?: string }> {
+  const validationResult = storyPackageDetailsSchema.safeParse(details);
+  if (!validationResult.success) {
+    return { success: false, error: validationResult.error.flatten().fieldErrors.toString() };
+  }
+  try {
+    const prompts = await generateStoryPrompts(details);
+    return { success: true, data: prompts };
+  } catch (error) {
+    console.error('Error in generateStoryPromptsAction:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+  }
+}
+
+export async function generateStoryImagesAction(
+  prompts: string[],
+  country: string,
+): Promise<{ success: boolean; data?: GeneratedStoryContent; error?: string }> {
+  try {
+    const { imageUrls } = await generateStoryImages({ prompts });
+    return { success: true, data: { imageUrls, country } };
+  } catch (error) {
+    console.error('Error in generateStoryImagesAction:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
 }

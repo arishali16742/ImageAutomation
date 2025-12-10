@@ -19,6 +19,7 @@ import {
   History,
   Github,
   PanelLeft,
+  BookImage,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -42,11 +43,23 @@ export default function MainLayout({
               <SidebarMenuButton
                 asChild
                 isActive={pathname === '/'}
-                tooltip="Generator"
+                tooltip="Poster & Images"
               >
                 <Link href="/">
                   <Wand2 />
-                  <span>Generator</span>
+                  <span>Poster & Images</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === '/story'}
+                tooltip="Story"
+              >
+                <Link href="/story">
+                  <BookImage />
+                  <span>Story</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
