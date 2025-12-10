@@ -17,7 +17,7 @@ import {z} from 'genkit';
 const GenerateAiPosterPromptsInputSchema = z.object({
   country: z.string().describe('The country the travel package is for.'),
   destinations: z.array(z.string()).describe('List of destinations covered in the package.'),
-  price: z.string().describe('The price of the travel package.'),
+  price: z.string().describe('The price of the travel package in INR.'),
   activities: z.array(z.string()).describe('List of activities included in the package.'),
   highlights: z.array(z.string()).optional().describe('Optional special highlights of the package.'),
   attractions: z.array(z.string()).optional().describe('Optional list of attractions.'),
@@ -42,6 +42,8 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateAiPosterPromptsOutputSchema},
   prompt: `You are a creative director specializing in travel marketing. Based on the package details below, generate two sets of prompts for an AI image generator.
 
+**CRITICAL INSTRUCTION**: All prices are in INR. When you include a price in any text element of a poster, you MUST format it with the Rupee symbol (₹) and Indian comma style (e.g., ₹1,87,000).
+
 Package Details:
 Country: {{{country}}}
 Destinations: {{#each destinations}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
@@ -62,6 +64,7 @@ Design Style: Modern travel agency poster style with bold typography and bright 
 Poster Content:
 - Title: '{{{country}}} Cultural Immersion'
 - Subheading: '{{#each destinations}}{{{this}}}{{#unless @last}} - {{/unless}}{{/each}}'
+- Price: 'Starts from ₹{{{price}}}' (This must be formatted correctly)
 - Attractions section: '{{#if attractions}}{{#each attractions}}{{{this}}}{{#unless @last}} | {{/unless}}{{/each}}{{else}}Explore top sights{{/if}}'
 - Call to Action: 'Book Your Tickets Now!'
 - Agency Contact Info: 'Visit: PassportAdventures, Contact: 9910565588'

@@ -79,9 +79,9 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                 name="price"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Price</FormLabel>
+                    <FormLabel>Price (INR)</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., $2,999" {...field} />
+                        <Input placeholder="e.g., 187000" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
