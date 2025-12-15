@@ -4,6 +4,7 @@ import type { GenerateAICaptionsAndHashtagsOutput } from '@/ai/flows/generate-ai
 import { GenerateAiPosterPromptsOutput } from '@/ai/flows/generate-ai-poster-prompts';
 
 export const packageDetailsSchema = z.object({
+    title: z.string().min(1, 'Title is required.'),
     country: z.string().min(1, 'Country is required.'),
     destinations: z.string().min(1, 'At least one destination is required.'),
     price: z.string().min(1, 'Price is required.'),

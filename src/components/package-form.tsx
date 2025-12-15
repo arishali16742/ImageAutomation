@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,6 +38,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
   const form = useForm<PackageDetails>({
     resolver: zodResolver(packageDetailsSchema),
     defaultValues: {
+      title: '',
       country: '',
       destinations: '',
       attractions: '',
@@ -58,7 +60,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
   
   const handleFetchAndFill = () => {
     const values = bulkText.split('|').map(v => v.trim());
-    const fieldMapping = ['country', 'price', 'original_price', 'discount', 'duration', 'destinations', 'attractions', 'activities', 'highlights'];
+    const fieldMapping = ['title', 'country', 'price', 'original_price', 'discount', 'duration', 'destinations', 'attractions', 'activities', 'highlights'];
 
     if (values.length !== fieldMapping.length) {
       toast({
@@ -69,22 +71,23 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       return;
     }
 
-    form.setValue('country', values[0]);
-    form.setValue('price', values[1]);
-    form.setValue('original_price', values[2]);
+    form.setValue('title', values[0]);
+    form.setValue('country', values[1]);
+    form.setValue('price', values[2]);
+    form.setValue('original_price', values[3]);
     
-    const discountValue = parseFloat(values[3]);
+    const discountValue = parseFloat(values[4]);
     if (!isNaN(discountValue)) {
         form.setValue('discount', `${Math.round(discountValue * 100)}%`);
     } else {
-        form.setValue('discount', values[3]);
+        form.setValue('discount', values[4]);
     }
     
-    form.setValue('duration', values[4]);
-    form.setValue('destinations', values[5].split(';').join('\n'));
-    form.setValue('attractions', values[6].split(';').join('\n'));
-    form.setValue('activities', values[7].split(';').join('\n'));
-    form.setValue('highlights', values[8].split(';').join('\n'));
+    form.setValue('duration', values[5]);
+    form.setValue('destinations', values[6].split(';').join('\n'));
+    form.setValue('attractions', values[7].split(';').join('\n'));
+    form.setValue('activities', values[8].split(';').join('\n'));
+    form.setValue('highlights', values[9].split(';').join('\n'));
 
      toast({
         title: 'Form Populated',
@@ -117,6 +120,19 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                 <Button type="button" onClick={handleFetchAndFill}><ChevronDown className="mr-2" /> Fetch &amp; Fill Form</Button>
             </div>
 
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                      <Input placeholder="e.g., Positano Explorer: Cultural Escape" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
 
             <div className="grid md:grid-cols-2 gap-6">
                 <FormField

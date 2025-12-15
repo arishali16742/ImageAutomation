@@ -1,3 +1,4 @@
+
 'use server';
 
 import {
@@ -71,6 +72,7 @@ export async function generateImagesAndCaptionsAction(
   
   try {
     const {
+      title,
       country,
       destinations,
       price,
@@ -148,7 +150,7 @@ export async function generateImagesAndCaptionsAction(
       ...captionsAndHashtagsResult,
       posterUrls: genPosters ? posterUrls : [],
       photorealisticImageUrls: genPhotorealistic ? photorealisticUrls : [],
-      campaignTitle: `${country}: ${splitByLines(destinations)[0]}`,
+      campaignTitle: title,
       country,
       destinations: splitByLines(destinations),
     };

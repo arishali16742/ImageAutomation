@@ -214,13 +214,13 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
 
   const downloadAllImagesForCampaign = async (result: GeneratedContent) => {
     const zip = new JSZip();
-    const country = result.country.replace(/[^a-zA-Z0-9]/g, '_');
+    const campaignTitle = result.campaignTitle.replace(/[^a-zA-Z0-9]/g, '');
 
     const imagePromises: Promise<void>[] = [];
 
     // Add posters to zip
     result.posterUrls?.forEach((url, index) => {
-      const filename = `${country}_Poster_${index + 1}.png`;
+      const filename = `${result.country.replace(/[^a-zA-Z0-9]/g, '_')}_Poster_${index + 1}.png`;
       const promise = fetch(url).then(res => res.blob()).then(blob => {
         zip.file(filename, blob);
       });
@@ -229,7 +229,7 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
 
     // Add photorealistic images to zip
     result.photorealisticImageUrls?.forEach((url, index) => {
-      const filename = `${country}_Image_${index + 1}.png`;
+      const filename = `${result.country.replace(/[^a-zA-Z0-9]/g, '_')}_Image_${index + 1}.png`;
       const promise = fetch(url).then(res => res.blob()).then(blob => {
         zip.file(filename, blob);
       });
@@ -242,7 +242,7 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
       const zipUrl = window.URL.createObjectURL(zipBlob);
       const a = document.createElement('a');
       a.href = zipUrl;
-      a.download = `${country}_campaign.zip`;
+      a.download = `${campaignTitle}_campaign.zip`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(zipUrl);
