@@ -52,7 +52,6 @@ function CampaignResult({ result, campaignIndex }: { result: GeneratedContent, c
   const handleMoveToSheet = (caption: string, hashtags: string[]) => {
     const sheetData = `Image URL (Placeholder)\tCaption\tHashtags\n\t${caption}\t${hashtags.join(' ')}`;
     handleCopyToClipboard(sheetData, 'Sheet Data', `sheet-${caption}`);
-    console.log("Placeholder: Upload image to drive and get URL. Data copied to clipboard.");
      toast({
         title: 'Moved to Sheet (Partial)',
         description: "Caption and hashtags copied. Drive upload not implemented.",
@@ -321,3 +320,5 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
     </div>
   );
 }
+
+    
