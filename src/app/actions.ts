@@ -1,4 +1,3 @@
-
 'use server';
 
 import {
@@ -30,7 +29,7 @@ export async function generatePromptsAction(
   }
 
   try {
-    const { country, destinations, price, original_price, discount, duration, activities, highlights, attractions } = pkg;
+    const { country, destinations, price, original_price, discount, duration, activities, highlights, attractions, posterCount } = pkg;
     
     const commonInput = {
       country,
@@ -42,6 +41,7 @@ export async function generatePromptsAction(
       activities: splitByLines(activities),
       highlights: highlights ? splitByLines(highlights) : undefined,
       attractions: attractions ? splitByLines(attractions) : undefined,
+      posterCount,
     };
     
     const prompts = await generateAiPosterPrompts(commonInput);

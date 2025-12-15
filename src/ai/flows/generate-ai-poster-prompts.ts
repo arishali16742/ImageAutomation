@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow to generate AI poster prompts based on travel package details.
@@ -24,12 +23,13 @@ const GenerateAiPosterPromptsInputSchema = z.object({
   activities: z.array(z.string()).describe('List of activities included in the package.'),
   highlights: z.array(z.string()).optional().describe('Optional special highlights of the package.'),
   attractions: z.array(z.string()).optional().describe('Optional list of attractions.'),
+  posterCount: z.enum(['3', '6', '9']).describe('The number of posters with text to generate.'),
 });
 
 export type GenerateAiPosterPromptsInput = z.infer<typeof GenerateAiPosterPromptsInputSchema>;
 
 const GenerateAiPosterPromptsOutputSchema = z.object({
-  promptsWithText: z.array(z.string()).length(9).describe('An array of nine detailed AI poster prompts that include text.'),
+  promptsWithText: z.array(z.string()).describe('An array of detailed AI poster prompts that include text.'),
   promptsForPhotorealism: z.array(z.string()).length(6).describe('An array of six AI poster prompts for generating photorealistic images without text.'),
 });
 
@@ -58,11 +58,11 @@ Duration: {{#if duration}}{{{duration}}}{{else}}Not specified{{/if}}
 Activities: {{#each activities}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 Highlights: {{#if highlights}}{{#each highlights}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
 
-First, generate a set of 9 creative and diverse poster prompts that include text. The prompts should follow different themes (Modern, Adventure, Luxury, Discount, Tropical, Group, Nightlife, Romantic). Each prompt must describe a complete travel poster design, including a hero image, typography, color palette, and specific text elements. The placeholders for "Agency Contact Info" should be filled with "Visit: PassportAdventures, Contact: 9910565588".
+First, generate a set of {{{posterCount}}} creative and diverse poster prompts that include text. The prompts should follow different themes (Modern, Adventure, Luxury, Discount, Tropical, Group, Nightlife, Romantic). Each prompt must describe a complete travel poster design, including a hero image, typography, color palette, and specific text elements. The placeholders for "Agency Contact Info" should be filled with "Visit: PassportAdventures, Contact: 9910565588".
 
 **CRITICAL PRICING INSTRUCTION:** When generating prompts that include pricing, create a visual hierarchy. The 'original_price' should be rendered in a slightly smaller font with a visible **red strikethrough**. The 'price' (the discounted price) should be larger and more prominent. The 'discount' percentage should also be clearly visible, perhaps in a badge or starburst.
 
-Here is an example of a single, well-structured prompt for a travel package to Italy. Use this as a guide for the structure and detail for each of the 9 prompts you generate for the user's package details:
+Here is an example of a single, well-structured prompt for a travel package to Italy. Use this as a guide for the structure and detail for each of the prompts you generate for the user's package details:
 
 "Design a vibrant travel poster for '{{{country}}} Cultural Immersion'.
 Main Theme: Modern and vibrant holiday vibes with scenic landscapes.
@@ -88,7 +88,7 @@ Second, generate a set of 6 prompts for creating text-free, photorealistic image
 Here is an example for one photorealistic prompt:
 "Photorealistic image of the Amalfi Coast at golden hour, showcasing the colorful cliffside houses of Positano. A classic Italian convertible speeds along the winding road, with the Tyrrhenian Sea sparkling in the background. Tourists are visible taking photos from a scenic overlook. Hyper-detailed, cinematic lighting, shot on Portra 400 film, 4K resolution. NO TEXT, NO WATERMARKS, NO LOGOS."
 
-Output ONLY a JSON object with two keys: 'promptsWithText' (an array of 9 strings) and 'promptsForPhotorealism' (an array of 6 strings).
+Output ONLY a JSON object with two keys: 'promptsWithText' (an array of {{{posterCount}}} strings) and 'promptsForPhotorealism' (an array of 6 strings).
 `,
 });
 
@@ -100,6 +100,9 @@ const generateAiPosterPromptsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
+    if (output) {
+      output.promptsWithText = output.promptsWithText.slice(0, parseInt(input.posterCount, 10));
+    }
     return output!;
   }
 );

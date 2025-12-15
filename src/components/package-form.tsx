@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +23,7 @@ import { Checkbox } from './ui/checkbox';
 import { Separator } from './ui/separator';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 type PackageFormProps = {
     onFormSubmit: (data: PackageDetails) => Promise<void>;
@@ -46,6 +46,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
       duration: '',
       activities: '',
       highlights: '',
+      posterCount: "9",
       generatePosters: true,
       generatePhotorealistic: true,
       useAdvancedProvider: false,
@@ -57,7 +58,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
   
   const handleFetchAndFill = () => {
     const values = bulkText.split('|').map(v => v.trim());
-    const fieldMapping = ['country', 'price', 'original_price', 'discount', 'duration', 'destinations', 'attractions', 'activities'];
+    const fieldMapping = ['country', 'price', 'original_price', 'discount', 'duration', 'destinations', 'attractions', 'activities', 'highlights'];
 
     if (values.length !== fieldMapping.length) {
       toast({
@@ -72,7 +73,6 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
     form.setValue('price', values[1]);
     form.setValue('original_price', values[2]);
     
-    // Convert discount from decimal to percentage string
     const discountValue = parseFloat(values[3]);
     if (!isNaN(discountValue)) {
         form.setValue('discount', `${Math.round(discountValue * 100)}%`);
@@ -84,6 +84,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
     form.setValue('destinations', values[5].split(';').join('\n'));
     form.setValue('attractions', values[6].split(';').join('\n'));
     form.setValue('activities', values[7].split(';').join('\n'));
+    form.setValue('highlights', values[8].split(';').join('\n'));
 
      toast({
         title: 'Form Populated',
@@ -113,7 +114,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                     onChange={(e) => setBulkText(e.target.value)}
                     rows={5}
                 />
-                <Button type="button" onClick={handleFetchAndFill}><ChevronDown className="mr-2" /> Fetch & Fill Form</Button>
+                <Button type="button" onClick={handleFetchAndFill}><ChevronDown className="mr-2" /> Fetch &amp; Fill Form</Button>
             </div>
 
 
@@ -251,7 +252,7 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
 
             <div className="space-y-4">
                  <FormLabel>Content to Generate</FormLabel>
-                 <div className="flex flex-col sm:flex-row gap-4">
+                 <div className="grid md:grid-cols-2 gap-4">
                     <FormField
                     control={form.control}
                     name="generatePosters"
@@ -266,12 +267,38 @@ export function PackageForm({ onFormSubmit, isSubmitting }: PackageFormProps) {
                         <div className="space-y-1 leading-none">
                             <FormLabel>Posters with Text</FormLabel>
                             <FormDescription>
-                            Generate 9 posters with titles and CTAs.
+                                AI-generated posters with titles and CTAs.
                             </FormDescription>
                         </div>
                         </FormItem>
                     )}
                     />
+                     <FormField
+                        control={form.control}
+                        name="posterCount"
+                        render={({ field }) => (
+                            <FormItem className="flex-1 rounded-md border p-4">
+                                <FormLabel>Number of Posters</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!form.watch('generatePosters')}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select number of posters" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    <SelectItem value="3">3 Posters</SelectItem>
+                                    <SelectItem value="6">6 Posters</SelectItem>
+                                    <SelectItem value="9">9 Posters</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormDescription>Choose how many posters to create.</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+
+                 </div>
+                 <div className="flex flex-col sm:flex-row gap-4">
                     <FormField
                     control={form.control}
                     name="generatePhotorealistic"

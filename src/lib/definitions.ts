@@ -1,5 +1,4 @@
 
-
 import { z } from 'zod';
 import type { GenerateAICaptionsAndHashtagsOutput } from '@/ai/flows/generate-ai-captions-hashtags';
 import { GenerateAiPosterPromptsOutput } from '@/ai/flows/generate-ai-poster-prompts';
@@ -14,6 +13,7 @@ export const packageDetailsSchema = z.object({
     activities: z.string().min(1, 'At least one activity is required.'),
     attractions: z.string().min(1, 'At least one attraction is required.'),
     highlights: z.string().optional(),
+    posterCount: z.enum(['3', '6', '9']).default('9'),
     generatePosters: z.boolean().default(true),
     generatePhotorealistic: z.boolean().default(true),
     useAdvancedProvider: z.boolean().default(false),
@@ -106,5 +106,3 @@ export type StoryGenerationState = {
   data: GeneratedStoryContent | null;
   error: string | null;
 };
-
-    
