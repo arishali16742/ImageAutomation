@@ -258,7 +258,10 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
   };
 
   const handleCopyAllCaptions = (result: GeneratedContent) => {
-    const captionsText = result.captions
+    const numPosters = result.posterUrls.length;
+    const captionsToCopy = result.captions.slice(0, numPosters);
+
+    const captionsText = captionsToCopy
       .map((caption, index) => `Poster ${index + 1}\t${caption}`)
       .join('\n');
 
@@ -318,5 +321,3 @@ export function ResultsDisplay({ results, onBack }: ResultsDisplayProps) {
     </div>
   );
 }
-
-    
